@@ -588,7 +588,16 @@ OBJS_DisplayStats(
     int item;
     int loop, x, maxloop;
     static int dpos;
-    
+
+#ifdef __IPHONEOS__
+    // The iOS app's buttons show the selected special weapon and how many
+    // megabombs the ship has. While the buttons are on the screen, skip the
+    // weapon's picture and the row of megabombs.
+    const bool buttons = ios_buttons_visible();
+#else
+    const bool buttons = false;
+#endif //__IPHONEOS__
+
     if (p_objs[S_DETECT])
     {
         loop = ENEMY_GetBaseDamage();
@@ -606,7 +615,7 @@ OBJS_DisplayStats(
         }
     }
     
-    if (plr.sweapon != -1)
+    if (plr.sweapon != -1 && !buttons)
     {
         item = obj_lib[plr.sweapon].item;
         GFX_PutSprite((char*)GLB_GetItem(item), MAP_RIGHT - 18, MAP_TOP);
@@ -623,13 +632,7 @@ OBJS_DisplayStats(
         }
     }
     
-#ifdef __IPHONEOS__
-    // The iOS app's bomb button shows how many megabombs the ship has, so
-    // skip this row while the buttons are on the screen.
-    if (p_objs[S_MEGA_BOMB] && !ios_buttons_visible())
-#else
-    if (p_objs[S_MEGA_BOMB])
-#endif //__IPHONEOS__
+    if (p_objs[S_MEGA_BOMB] && !buttons)
     {
         x = MAP_LEFT + 2;
         for (loop = 0; loop < p_objs[S_MEGA_BOMB]->num; loop++)
