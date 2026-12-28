@@ -108,7 +108,20 @@ GFX_GetFrameCount(
 {
     I_GetEvent();
     GFX_UpdateTimer();
-    
+
+#ifdef __IPHONEOS__
+    // The game waits for a frame by calling this function in a loop until the
+    // count changes. Without a sleep, that loop uses a whole CPU core, so
+    // this function sleeps when the count is the same as on the previous
+    // call.
+    static int last = -1;
+
+    if (framecount == last)
+        SDL_Delay(1);
+
+    last = framecount;
+#endif //__IPHONEOS__
+
     return framecount;
 }
 
@@ -1337,6 +1350,9 @@ GFX_DisplayUpdate(
     
     while (hold == framecount)
     {
+#ifdef __IPHONEOS__
+        SDL_Delay(1);
+#endif //__IPHONEOS__
         GFX_UpdateTimer();
     }
     
