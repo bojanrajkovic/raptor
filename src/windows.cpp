@@ -768,7 +768,8 @@ WIN_Register(
 #endif //__ANDROID__
 
 #ifdef __IPHONEOS__
-    // The form's two text fields end 160 rows down the picture's 200 rows.
+    // The lower of the form's two text fields ends at row 160 of the picture's
+    // 200 rows.
     ios_show_keyboard(160.0f / SCREENHEIGHT);
 #endif //__IPHONEOS__
 

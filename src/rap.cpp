@@ -1284,7 +1284,8 @@ main(
     // are in the bundle's data folder.
     chdir("data");
 
-    // ios/touch.cpp handles touches itself, and says why.
+    // ios/touch.cpp handles finger events in place of SDL's mouse events for
+    // touches. Its opening comment explains why.
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #endif //__IPHONEOS__
 

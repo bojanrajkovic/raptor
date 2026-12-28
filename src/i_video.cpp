@@ -417,9 +417,9 @@ static void I_ToggleFullScreen(void)
 }
 
 #ifdef __IPHONEOS__
-// Converts a finger's position, which SDL gives as fractions of the window's
-// width and height, to a position in the game's 320x200 picture. A finger
-// outside the picture gets a position outside that range.
+// Converts a finger's position, which SDL reports as fractions of the window's
+// width and height, to a position in the game's 320x200 picture. When the
+// finger is outside the picture, the position is outside the picture's bounds.
 static void FingerToGame(const SDL_TouchFingerEvent *finger, float *x, float *y)
 {
     int rw, rh;

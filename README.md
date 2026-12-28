@@ -177,8 +177,8 @@ The app plays its music as General MIDI through the [GeneralUser GS](https://git
 To hear the AdLib emulator instead, set `CardType=5` under `[Music]` in `SETUP.INI`.
 
 In the menus, the hangar, and the shop, the pointer follows your finger and clicks when the finger lifts.
-The hangar names the room under the pointer, so you can slide to a room's name and lift to enter the room.
-The screen keyboard appears for the new pilot's name and callsign.
+The hangar shows the name of the room under the pointer, so you can slide from room to room and lift to enter the room you want.
+The screen keyboard appears when you enter a new pilot's name and callsign.
 
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.

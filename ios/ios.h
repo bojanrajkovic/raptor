@@ -14,13 +14,16 @@ extern "C" {
 void ios_init_window(SDL_Window *window);
 
 // Shows the screen keyboard. `bottom` is the lower edge of the text being
-// typed, as a fraction of the window's height. The picture moves up while the
-// keyboard would cover that edge. SDL_StopTextInput hides the keyboard.
+// typed, as a fraction of the window's height. SDL moves the picture up far
+// enough to keep that edge above the keyboard. SDL_StopTextInput hides the
+// keyboard.
 void ios_show_keyboard(float bottom);
 
-// Handles a finger event. `type` is SDL_FINGERDOWN, SDL_FINGERMOTION, or
-// SDL_FINGERUP. `x` and `y` give the finger's position in the game's 320x200
-// picture, and lie outside that range when the finger is outside the picture.
+// Moves the pointer to a finger's position, and presses the mouse button when
+// that finger lifts. `type` is SDL_FINGERDOWN, SDL_FINGERMOTION, or
+// SDL_FINGERUP. `x` and `y` are the finger's position in the game's 320x200
+// picture. They're outside the picture's bounds when the finger is outside
+// the picture.
 void ios_touch(Uint32 type, SDL_FingerID id, float x, float y);
 
 // Releases the mouse button when a click ends. Call it each time the engine
