@@ -417,30 +417,14 @@ static void I_ToggleFullScreen(void)
 }
 
 #ifdef __IPHONEOS__
-// Converts a finger's position, which SDL reports as fractions of the window's
-// width and height, to a position in the game's 320x200 picture. When the
-// finger is outside the picture, the position is outside the picture's bounds.
+// Converts a finger's position to a position in the game's 320x200 picture.
+// SDL reports the finger's position as fractions of the picture's width and
+// height, because the renderer draws the picture through a logical size. When
+// the finger is outside the picture, the fractions are below 0 or above 1.
 static void FingerToGame(const SDL_TouchFingerEvent *finger, float *x, float *y)
 {
-    int rw, rh;
-    SDL_GetRendererOutputSize(renderer, &rw, &rh);
-
-    if (aspect_ratio_correct)
-    {
-        SDL_Rect viewport;
-        float sx, sy;
-        SDL_RenderGetViewport(renderer, &viewport);
-        SDL_RenderGetScale(renderer, &sx, &sy);
-
-        *x = finger->x * rw / sx - viewport.x;
-        *y = (finger->y * rh / sy - viewport.y) * SCREENHEIGHT / actualheight;
-    }
-    else
-    {
-        // The picture fills the window.
-        *x = finger->x * SCREENWIDTH;
-        *y = finger->y * SCREENHEIGHT;
-    }
+    *x = finger->x * SCREENWIDTH;
+    *y = finger->y * SCREENHEIGHT;
 }
 #endif //__IPHONEOS__
 
