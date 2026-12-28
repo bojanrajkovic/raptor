@@ -8,6 +8,10 @@
 #include "fx.h"
 #include "anims.h"
 #include "fileids.h"
+#include "SDL_platform.h" // defines __IPHONEOS__
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 int obj_cnt;
 OBJ first_objs, last_objs, objs[MAX_OBJS];
@@ -619,7 +623,13 @@ OBJS_DisplayStats(
         }
     }
     
+#ifdef __IPHONEOS__
+    // The iOS app's bomb button shows how many megabombs the ship has, so
+    // skip this row while the buttons are on the screen.
+    if (p_objs[S_MEGA_BOMB] && !ios_buttons_visible())
+#else
     if (p_objs[S_MEGA_BOMB])
+#endif //__IPHONEOS__
     {
         x = MAP_LEFT + 2;
         for (loop = 0; loop < p_objs[S_MEGA_BOMB]->num; loop++)

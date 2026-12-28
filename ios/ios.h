@@ -88,6 +88,11 @@ bool ios_remote_key(const SDL_Event *event);
 // ios_place_picture returned for this frame.
 void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *layout);
 
+// Returns whether the buttons are on the screen. The bomb button shows how
+// many megabombs the ship has, so the engine leaves its own row of megabombs
+// out of the picture while this returns true.
+bool ios_buttons_visible(void);
+
 // Returns whether the display has refreshed since the last call. Sets
 // `shown_at` to the time, in seconds on ios_now's clock, when a frame drawn
 // now will be on the screen. It returns at once, and it returns false while

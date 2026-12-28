@@ -195,9 +195,10 @@ Three buttons show over a level:
 | --- | --- | --- |
 | Two bars | Top right | Opens "Abort Mission ?". The game stops until you answer, so this is also how you pause. |
 | The selected special weapon | Bottom right | Selects the next special weapon. |
-| A bomb | Bottom left | Drops a megabomb. |
+| A bomb and a number | Bottom left | Drops a megabomb. The number is how many megabombs the ship has. |
 
 The weapon button is faint while the ship has no special weapon, and the bomb button is faint while it has no megabomb.
+While the buttons show, the game hides its own row of megabombs at the bottom of the picture.
 
 A game controller also works.
 In a level, the ship follows whichever you used last, the controller or your finger, and the three buttons disappear while the controller steers.

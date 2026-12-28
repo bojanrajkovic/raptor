@@ -72,7 +72,7 @@ struct Icon
 	int item, w, h;
 };
 
-static Icon weapon_icon, bomb_icon, digit_icon;
+static Icon weapon_icon, bomb_icon, count_icon, digit_icon;
 
 // Returns true while the player flies the ship with the finger or, on tvOS,
 // with the Siri Remote. It returns false during a recorded demo, which flies
@@ -83,9 +83,9 @@ static bool playing(void)
 	return IPT_MouseGrab() && demo_mode != DEMO_PLAYBACK && control == I_MOUSE;
 }
 
-// Returns whether the buttons are on the screen. A television doesn't sense
-// touches, so the tvOS app never shows the buttons.
-static bool visible(void)
+// A television doesn't sense touches, so the tvOS app never shows the
+// buttons.
+bool ios_buttons_visible(void)
 {
 #ifdef __TVOS__
 	return false;
@@ -133,7 +133,7 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y)
 {
 	if (type == SDL_FINGERDOWN)
 	{
-		if (!visible())
+		if (!ios_buttons_visible())
 			return false;
 
 		const SDL_FRect *picture = &layout.picture;
@@ -384,7 +384,7 @@ static void draw_icon(SDL_Renderer *renderer, const Button *button, const Icon *
 
 void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *frame_layout)
 {
-	if (!visible())
+	if (!ios_buttons_visible())
 		return;
 
 	// The engine draws in the picture's 320x200 units and inside the
@@ -422,10 +422,24 @@ void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *frame_layout)
 		draw_icon(renderer, &squares[WEAPON], &weapon_icon, true);
 	}
 
-	const bool has_bomb = OBJS_GetAmt(S_MEGA_BOMB) > 0;
-	draw_square(renderer, &squares[BOMB], has_bomb);
+	// BOMB shows a bomb and, in the button's bottom right corner, how many
+	// megabombs the ship has. The ship has at most five, so the count is one
+	// digit.
+	const int bombs = OBJS_GetAmt(S_MEGA_BOMB);
+	draw_square(renderer, &squares[BOMB], bombs > 0);
 	load_icon(&bomb_icon, renderer, FILE1df_SMBOMB_PIC);
-	draw_icon(renderer, &squares[BOMB], &bomb_icon, has_bomb);
+	draw_icon(renderer, &squares[BOMB], &bomb_icon, bombs > 0);
+	if (bombs > 0)
+	{
+		const SDL_FRect *bomb = &squares[BOMB].rect;
+
+		load_icon(&count_icon, renderer, FILE105_N0_PIC + bombs);
+
+		const float h = 0.25f * bomb->h, w = h * count_icon.w / count_icon.h, gap = bomb->w / 16;
+		const SDL_FRect to = { bomb->x + bomb->w - gap - w, bomb->y + bomb->h - gap - h, w, h };
+
+		SDL_RenderCopyF(renderer, count_icon.texture, NULL, &to);
+	}
 
 	// During a countdown, dim the picture and draw the digit in its middle,
 	// a quarter as tall as the picture.
