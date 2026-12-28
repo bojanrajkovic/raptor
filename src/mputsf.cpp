@@ -236,7 +236,27 @@ TSF_Mix(
     int len
 )
 {
-    tsf_render_short(g_TinySoundFont, stream, len, 1);
+    // MUS_Mix calls this function once per sample, and tsf_render_short sets
+    // up every voice's pitch and filter each time it's called. So render a
+    // block of samples and return them one at a time. Rendering in blocks
+    // delays a note's start by up to 1.5 ms.
+    static int16_t block[64 * 2];
+    static int pos = 64;
+
+    for (int i = 0; i < len; i++)
+    {
+        if (pos == 64)
+        {
+            tsf_render_short(g_TinySoundFont, block, 64, 0);
+            pos = 0;
+        }
+
+        // FX_Fill zeroes the stream and calls MUS_Mix before the other
+        // mixers, so the stream contains only zeros here.
+        stream[i * 2] = block[pos * 2];
+        stream[i * 2 + 1] = block[pos * 2 + 1];
+        pos++;
+    }
 }
 #endif //__IPHONEOS__
 
