@@ -28,6 +28,9 @@
 #include "enemy.h"
 #include "shadow.h"
 #include "flame.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 #include "input.h"
 #include "joyapi.h"
 #include "i_lastscr.h"
@@ -1124,7 +1127,15 @@ Do_Game(
             TILE_ShakeScreen();
         else
             TILE_DisplayScreen();
-        
+
+#ifdef __IPHONEOS__
+        // Count down after the app returns to the foreground, and after the
+        // player closes "Abort Mission ?". A finger that moved during the
+        // countdown moved the pointer, so put the pointer back on the ship.
+        if (ios_countdown())
+            IPT_Start();
+#endif //__IPHONEOS__
+
         if (startfadeflag)
         {
             SND_Patch(FX_GEXPLO, 127);
@@ -1200,6 +1211,10 @@ Do_Game(
                 #ifdef __ANDROID__
                 PTR_SetPos(old_mx, old_my);
                 #endif //__ANDROID__
+
+                #ifdef __IPHONEOS__
+                ios_request_countdown();
+                #endif //__IPHONEOS__
 
                 IPT_Start();
                 g_oldsuper = -1;
@@ -1287,6 +1302,8 @@ main(
     // ios/touch.cpp handles finger events in place of SDL's mouse events for
     // touches. Its opening comment explains why.
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+
+    ios_watch_app();
 #endif //__IPHONEOS__
 
 #ifdef BUILD_WITH_SETUP
@@ -1567,11 +1584,19 @@ main(
     SHADOW_MakeShades();
     
     RAP_ClearPlayer();
-    
-    if (!godmode)
+
+    // On iOS, whether a game was in progress when the app last left the
+    // foreground. If so, skip the intro and the main menu, and go to the
+    // hangar.
+    int resume = 0;
+#ifdef __IPHONEOS__
+    resume = ios_resume_pending();
+#endif //__IPHONEOS__
+
+    if (!godmode && !resume)
         INTRO_Credits();
-    
-    if (demo_flag != DEMO_PLAYBACK)
+
+    if (demo_flag != DEMO_PLAYBACK && !resume)
     {
         SND_PlaySong(FILE056_RINTRO_MUS, 1, 1);
         INTRO_PlayMain();
@@ -1591,7 +1616,11 @@ main(
     
     do
     {
+#ifdef __IPHONEOS__
+       if (!resume || !ios_resume())
+#endif //__IPHONEOS__
        WIN_MainMenu();
+       resume = 0;
        WIN_MainLoop();
     } while (1);
 

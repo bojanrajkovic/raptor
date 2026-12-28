@@ -7,7 +7,8 @@
 // megabomb on the third.
 //
 // The renderer draws the buttons after the game's picture, in screen pixels,
-// so the buttons can lie in the black bars beside the picture.
+// so the buttons can lie in the black bars beside the picture. It also draws
+// the countdown digit from pause.cpp after the picture, in screen pixels.
 
 #include "ios.h"
 
@@ -67,7 +68,7 @@ struct Icon
 	int item, w, h;
 };
 
-static Icon weapon_icon, bomb_icon;
+static Icon weapon_icon, bomb_icon, digit_icon;
 
 // Returns whether to show the buttons: true while the player flies the ship,
 // except while a recorded demo plays.
@@ -309,6 +310,24 @@ void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *frame_layout)
 	draw_square(renderer, &buttons[BOMB], has_bomb);
 	load_icon(&bomb_icon, renderer, FILE1df_SMBOMB_PIC);
 	draw_icon(renderer, &buttons[BOMB], &bomb_icon, has_bomb);
+
+	// During a countdown, dim the picture and draw the digit in its middle,
+	// a quarter as tall as the picture.
+	const int digit = ios_countdown_digit();
+	if (digit != 0)
+	{
+		const SDL_FRect *picture = &layout.picture;
+
+		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 110);
+		SDL_RenderFillRectF(renderer, picture);
+
+		load_icon(&digit_icon, renderer, FILE105_N0_PIC + digit);
+
+		const float h = picture->h / 4, w = h * digit_icon.w / digit_icon.h;
+		const SDL_FRect to = { picture->x + (picture->w - w) / 2, picture->y + (picture->h - h) / 2, w, h };
+
+		SDL_RenderCopyF(renderer, digit_icon.texture, NULL, &to);
+	}
 
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 	SDL_SetRenderDrawColor(renderer, r, g, b, a);

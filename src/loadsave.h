@@ -42,3 +42,14 @@ int RAP_IsSaveFile(PLAYEROBJ *in_plr);
 int RAP_FFSaveFile(void);
 void RAP_SetPlayerDiff(void);
 int RAP_SavePlayer(void);
+
+#ifdef __IPHONEOS__
+int RAP_LoadPlayer(void);
+
+// The slot of the pilot that RAP_LoadPlayer and RAP_SavePlayer read and write.
+extern int filepos;
+
+// While this is nonzero, RAP_LoadPlayer and RAP_SavePlayer read and write
+// RESUME.FIL in place of that pilot's file. ios/resume.cpp sets it.
+extern int resumeflag;
+#endif //__IPHONEOS__

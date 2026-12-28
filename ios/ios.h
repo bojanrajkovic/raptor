@@ -70,6 +70,45 @@ void ios_buttons_update(void);
 // ios_place_picture returned for this frame.
 void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *layout);
 
+// Starts watching for the app to leave the foreground and to return to it.
+// Call it once, after SDL starts.
+void ios_watch_app(void);
+
+// Requests a countdown from the next ios_countdown call. The app also
+// requests a countdown when it leaves the foreground while the player flies
+// the ship.
+void ios_request_countdown(void);
+
+// Counts down from 3 on the screen if a countdown was requested, and returns
+// whether it counted. The game stands still meanwhile, so the player has
+// time to put a finger down. The countdown starts once the app is in the
+// foreground, and restarts from 3 if the app leaves the foreground. Call
+// ios_countdown in a level, after each frame is shown.
+bool ios_countdown(void);
+
+// Returns the digit that the countdown shows, or 0 outside a countdown.
+int ios_countdown_digit(void);
+
+// Returns whether a game was in progress when the app last left the
+// foreground, which means that ios_resume has a pilot to load.
+bool ios_resume_pending(void);
+
+// Loads the pilot of the game that was in progress, and returns whether it
+// loaded. The next launch starts at the main menu unless the app saves the
+// pilot again.
+bool ios_resume(void);
+
+// Saves the pilot for ios_resume if a game is in progress outside a level.
+// If no game is in progress, it clears the setting that marks a saved pilot,
+// so the next launch starts at the main menu. In a level, it leaves the
+// pilot that ios_level_starting saved unchanged.
+void ios_save_resume(void);
+
+// Tell the app when the player enters the hangar and when a level is about
+// to start. ios_level_starting saves the pilot for ios_resume.
+void ios_hangar_entered(void);
+void ios_level_starting(void);
+
 #ifdef __cplusplus
 }
 #endif

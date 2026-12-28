@@ -1700,6 +1700,10 @@ WIN_MainLoop(
     {
         if (demo_flag != DEMO_RECORD)
         {
+            #ifdef __IPHONEOS__
+            ios_hangar_entered();
+            #endif //__IPHONEOS__
+
             if (rval == -1)
                 rval = WIN_Hangar();
             
@@ -1744,6 +1748,10 @@ WIN_MainLoop(
         RAP_LoadMap();
         retraceflag = 0;
         
+        #ifdef __IPHONEOS__
+        ios_level_starting();
+        #endif //__IPHONEOS__
+
         abort_flag = Do_Game();
         
         retraceflag = 1;

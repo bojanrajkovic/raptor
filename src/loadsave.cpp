@@ -43,6 +43,9 @@ char g_setup_ini[PATH_MAX];
 int cdflag = 0;
 
 int filepos = -1;
+#ifdef __IPHONEOS__
+int resumeflag = 0;
+#endif //__IPHONEOS__
 int map_item = -1;
 int curplr_diff = 2;
 int srwpos = 0;
@@ -522,6 +525,10 @@ RAP_LoadPlayer(
         sprintf(filename, cdfmt, cdpath, filepos);
     else
         sprintf(filename, fmt, filepos);
+#ifdef __IPHONEOS__
+    if (resumeflag)
+        sprintf(filename, "%sRESUME.FIL", cdflag ? cdpath : "");
+#endif //__IPHONEOS__
     
     handle = fopen(filename, "rb");
     
@@ -613,6 +620,10 @@ RAP_SavePlayer(
         sprintf(filename, cdfmt, cdpath, filepos);
     else
         sprintf(filename, fmt, filepos);
+#ifdef __IPHONEOS__
+    if (resumeflag)
+        sprintf(filename, "%sRESUME.FIL", cdflag ? cdpath : "");
+#endif //__IPHONEOS__
 
     handle = fopen(filename, "wb");
     

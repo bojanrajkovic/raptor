@@ -194,6 +194,14 @@ Three buttons show over a level:
 
 The weapon button is faint while the ship has no special weapon, and the bomb button is faint while it has no megabomb.
 
+A level stops while the app is out of the foreground.
+When the app returns, the level counts down from 3 before it goes on, which gives you time to put a finger down.
+It counts down the same way after you answer NO to "Abort Mission ?".
+
+If iOS ends the app during a game, the next launch skips the intro and the main menu and opens the hangar, with the pilot as it was when the app left the foreground.
+If the app was in a level, the pilot is as it was when that level started.
+The app stores this pilot in `RESUME.FIL`, a separate file from the ones that Save Pilot writes.
+
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.
 There, the app asks iOS to lock the window's orientation while the window is in landscape.

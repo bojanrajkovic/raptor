@@ -24,6 +24,8 @@ targets:
       - path: layout.c
       - path: touch.cpp
       - path: buttons.cpp
+      - path: pause.cpp
+      - path: resume.cpp
       - path: ../data
         type: folder
         buildPhase: resources
