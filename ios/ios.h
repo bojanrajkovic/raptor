@@ -98,6 +98,28 @@ bool ios_countdown(void);
 // Returns the digit that the countdown shows, or 0 outside a countdown.
 int ios_countdown_digit(void);
 
+// The haptics that the phone plays, weakest first.
+typedef enum
+{
+	IOS_HAPTIC_LIGHT,   // an enemy's shot hit the ship
+	IOS_HAPTIC_MEDIUM,  // the ship flew into an enemy
+	IOS_HAPTIC_HEAVY,   // a hit damaged the ship while its shield was low
+} IosHaptic;
+
+// Plays a haptic on the phone when `Haptic` is on in the settings file and
+// the finger steers the ship. Call it where the engine rumbles a
+// controller.
+void ios_haptic(IosHaptic strength);
+
+// Makes a game controller steer the ship in a level if `controller` is true,
+// and the finger otherwise. In a menu, the finger moves the pointer and a
+// controller moves between items, whichever of them steers the ship.
+void ios_use_controller(bool controller);
+
+// Switches steering to the controller when `event` is a button press or a
+// stick or trigger movement.
+void ios_controller_event(const SDL_Event *event);
+
 // Returns whether a game was in progress when the app last left the
 // foreground, which means that ios_resume has a pilot to load.
 bool ios_resume_pending(void);

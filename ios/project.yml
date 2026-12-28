@@ -24,6 +24,8 @@ targets:
       - path: layout.c
       - path: touch.cpp
       - path: buttons.cpp
+      - path: controller.cpp
+      - path: haptics.mm
       - path: interp.cpp
       - path: pause.cpp
       - path: resume.cpp

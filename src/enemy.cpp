@@ -19,6 +19,9 @@
 #include "fileids.h"
 #include "entypes.h" 
 #include "interp.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 #define NORM_SHOOT  -1
 #define START_SHOOT   0
@@ -1038,6 +1041,9 @@ void ENEMY_Think(
                     {
                         IPT_CalJoyRumbleMedium();                                                            //Rumble when enemy hit
                     }
+#ifdef __IPHONEOS__
+                    ios_haptic(IOS_HAPTIC_MEDIUM);
+#endif //__IPHONEOS__
                     sprite->hits -= (PLAYERWIDTH / 2);
                     if (sprite->width > sprite->height)
                         suben = sprite->width;

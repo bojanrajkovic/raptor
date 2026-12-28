@@ -14,6 +14,9 @@
 #include "fileids.h"
 #include "entypes.h"
 #include "interp.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 #define MAX_ESHOT 80
 
@@ -423,6 +426,9 @@ ESHOT_Think(
                     {
                         IPT_CalJoyRumbleLow();                                            //Rumble when Laser eshot is hit
                     }
+#ifdef __IPHONEOS__
+                    ios_haptic(IOS_HAPTIC_LIGHT);
+#endif //__IPHONEOS__
                 }
             }
             else
@@ -485,6 +491,9 @@ ESHOT_Think(
                 {
                     IPT_CalJoyRumbleLow();                                                                 //Rumble when eshot is hit
                 }
+#ifdef __IPHONEOS__
+                ios_haptic(IOS_HAPTIC_LIGHT);
+#endif //__IPHONEOS__
             }
             break;
         }

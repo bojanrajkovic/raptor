@@ -68,10 +68,12 @@ IPT_CloJoy(
 		if (ControllerHandles[ControllerIndex] && !SDL_GameControllerGetAttached(ControllerHandles[ControllerIndex]) && !closeall)
 		{
 			SDL_GameControllerClose(ControllerHandles[ControllerIndex]);
+			ControllerHandles[ControllerIndex] = NULL;
 		}
 		else if (ControllerHandles[ControllerIndex] && closeall)
 		{
 			SDL_GameControllerClose(ControllerHandles[ControllerIndex]);
+			ControllerHandles[ControllerIndex] = NULL;
 		}
 	}
 }

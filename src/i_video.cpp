@@ -464,6 +464,9 @@ void I_GetEvent(void)
             case SDL_CONTROLLERBUTTONDOWN:
             case SDL_CONTROLLERAXISMOTION:
                 I_HandleJoystickEvent(&sdlevent);
+#ifdef __IPHONEOS__
+                ios_controller_event(&sdlevent);
+#endif //__IPHONEOS__
                 break;
 #ifdef __IPHONEOS__
             case SDL_FINGERDOWN:

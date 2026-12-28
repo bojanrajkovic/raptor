@@ -19,6 +19,7 @@
 #include "fileids.h"
 #include "gfxapi.h"
 #include "glbapi.h"
+#include "input.h"
 #include "objects.h"
 #include "ptrapi.h"
 #include "rap.h"
@@ -48,7 +49,7 @@ struct Button
 	Uint32 pressed;
 };
 
-static Button buttons[BUTTONS];
+static Button squares[BUTTONS];
 
 // The screen's size in pixels at the last draw, and where the picture and
 // the unsafe strips were.
@@ -70,11 +71,12 @@ struct Icon
 
 static Icon weapon_icon, bomb_icon, digit_icon;
 
-// Returns whether to show the buttons: true while the player flies the ship,
-// except while a recorded demo plays.
+// Returns true while the player flies the ship with the finger. The buttons
+// are hidden during a recorded demo, which flies the ship without the player,
+// and while a controller steers, because the controller has its own buttons.
 static bool visible(void)
 {
-	return IPT_MouseGrab() && demo_mode != DEMO_PLAYBACK;
+	return IPT_MouseGrab() && demo_mode != DEMO_PLAYBACK && control == I_MOUSE;
 }
 
 static void place_buttons(void)
@@ -83,9 +85,9 @@ static void place_buttons(void)
 
 	const float left = layout.left_inset + margin, right = screen_w - layout.right_inset - margin;
 
-	buttons[MENU].rect = { right - menu_size, margin, menu_size, menu_size };
-	buttons[WEAPON].rect = { right - size, screen_h - margin - size, size, size };
-	buttons[BOMB].rect = { left, screen_h - margin - size, size, size };
+	squares[MENU].rect = { right - menu_size, margin, menu_size, menu_size };
+	squares[WEAPON].rect = { right - size, screen_h - margin - size, size, size };
+	squares[BOMB].rect = { left, screen_h - margin - size, size, size };
 }
 
 // Presses or releases the Esc key through SDL's event queue, which is where
@@ -103,7 +105,7 @@ static void send_esc(Uint32 type)
 // Presses or releases the Esc key or mouse button that button `i` controls.
 static void hold(int i, bool held)
 {
-	buttons[i].held = held;
+	squares[i].held = held;
 
 	if (i == MENU)
 		send_esc(held ? SDL_KEYDOWN : SDL_KEYUP);
@@ -125,7 +127,7 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y)
 
 		for (int i = 0; i < BUTTONS; ++i)
 		{
-			Button *button = &buttons[i];
+			Button *button = &squares[i];
 
 			if (button->down || !SDL_PointInFRect(&point, &button->rect))
 				continue;
@@ -149,7 +151,7 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y)
 
 	for (int i = 0; i < BUTTONS; ++i)
 	{
-		Button *button = &buttons[i];
+		Button *button = &squares[i];
 
 		if (!button->down || button->finger != id)
 			continue;
@@ -169,7 +171,7 @@ void ios_buttons_update(void)
 
 	for (int i = 0; i < BUTTONS; ++i)
 	{
-		const Button *button = &buttons[i];
+		const Button *button = &squares[i];
 
 		if (button->held && !button->down && SDL_TICKS_PASSED(now, button->pressed + shortest_press))
 			hold(i, false);
@@ -288,28 +290,28 @@ void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *frame_layout)
 	place_buttons();
 
 	// MENU shows two upright bars.
-	const SDL_FRect *menu = &buttons[MENU].rect;
+	const SDL_FRect *menu = &squares[MENU].rect;
 	const float bar = menu->w / 6;
 	const SDL_FRect bars[2] = {
 		{ menu->x + 2 * bar, menu->y + menu->h / 4, bar, menu->h / 2 },
 		{ menu->x + 3.5f * bar, menu->y + menu->h / 4, bar, menu->h / 2 },
 	};
-	draw_square(renderer, &buttons[MENU], true);
+	draw_square(renderer, &squares[MENU], true);
 	SDL_RenderFillRectsF(renderer, bars, 2);
 
 	// WEAPON shows the special weapon that the ship has ready.
 	const bool has_weapon = plr.sweapon != -1;
-	draw_square(renderer, &buttons[WEAPON], has_weapon);
+	draw_square(renderer, &squares[WEAPON], has_weapon);
 	if (has_weapon)
 	{
 		load_icon(&weapon_icon, renderer, obj_lib[plr.sweapon].item);
-		draw_icon(renderer, &buttons[WEAPON], &weapon_icon, true);
+		draw_icon(renderer, &squares[WEAPON], &weapon_icon, true);
 	}
 
 	const bool has_bomb = OBJS_GetAmt(S_MEGA_BOMB) > 0;
-	draw_square(renderer, &buttons[BOMB], has_bomb);
+	draw_square(renderer, &squares[BOMB], has_bomb);
 	load_icon(&bomb_icon, renderer, FILE1df_SMBOMB_PIC);
-	draw_icon(renderer, &buttons[BOMB], &bomb_icon, has_bomb);
+	draw_icon(renderer, &squares[BOMB], &bomb_icon, has_bomb);
 
 	// During a countdown, dim the picture and draw the digit in its middle,
 	// a quarter as tall as the picture.

@@ -194,6 +194,22 @@ Three buttons show over a level:
 
 The weapon button is faint while the ship has no special weapon, and the bomb button is faint while it has no megabomb.
 
+A game controller also works.
+In a level, the ship follows whichever you used last, the controller or your finger, and the three buttons disappear while the controller steers.
+
+| Controller | In a level | In a menu |
+| --- | --- | --- |
+| Left stick or direction pad | Steers the ship | Moves between items |
+| A or right trigger | Fires the guns | Selects (A only) |
+| B or left trigger | Selects the next special weapon | Goes back (B only) |
+| X or left shoulder | Drops a megabomb | |
+| Start (Menu) | Pauses | Selects |
+| Back (View) | Opens "Abort Mission ?" | Goes back |
+
+The phone plays a haptic when a shot hits the ship, when the ship flies into an enemy, and when a hit damages the ship while its shield is low.
+While a controller steers, it rumbles instead.
+`Haptic=0` under `[Setup]` in `SETUP.INI` turns both off.
+
 The game advances a level in steps called ticks, 23.3 of them a second, and draws one frame for each tick.
 The app shows a frame at every refresh of the display, up to 120 a second.
 For each frame, it draws the tick's sprites, shadows, and shots again, each part of the way from where the tick before drew it to where this tick drew it.

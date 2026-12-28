@@ -84,6 +84,7 @@ void ios_touch(Uint32 type, SDL_FingerID id, float x, float y)
 
 		finger_down = true;
 		finger = id;
+		ios_use_controller(false);
 		steering = IPT_MouseGrab();
 
 		if (steering)

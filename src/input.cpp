@@ -529,6 +529,12 @@ IPT_LoadPrefs(
     control = INI_GetPreferenceLong("Setup", "Control", 0);
     haptic = INI_GetPreferenceLong("Setup", "Haptic", 1);
     joy_ipt_MenuNew = INI_GetPreferenceLong("Setup", "joy_ipt_MenuNew", 0);
+#ifdef __IPHONEOS__
+    // With joy_ipt_MenuNew on, a controller sends keys in a menu and only
+    // the finger moves the pointer. With it off, the controller's stick
+    // moves the pointer.
+    joy_ipt_MenuNew = 1;
+#endif //__IPHONEOS__
     
     k_Up = INI_GetPreferenceLong("Keyboard", "MoveUp", SC_UP);
     k_Down = INI_GetPreferenceLong("Keyboard", "MoveDn", SC_DOWN);

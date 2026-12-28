@@ -614,6 +614,9 @@ RAP_DisplayStats(
                     {
                         IPT_CalJoyRumbleHigh();                                                                   
                     }
+#ifdef __IPHONEOS__
+                    ios_haptic(IOS_HAPTIC_HEAVY);
+#endif //__IPHONEOS__
                 }
             }
         }
