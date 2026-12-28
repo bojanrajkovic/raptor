@@ -174,6 +174,10 @@ Then open `ios/Raptor.xcodeproj` in Xcode and run the `Raptor` scheme.
 To run the app on a device, first set `DEVELOPMENT_TEAM` in `ios/project.yml` to your own team and run `xcodegen` again.
 
 The app stays in landscape and plays its music through the AdLib emulator.
+On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.
+There, the app asks iOS to lock the window's orientation while the window is in landscape.
+It releases the lock only while the device is held in the opposite landscape orientation, so that iOS can turn the window over.
+`ios/orientation_test.c` tests when the app locks the orientation, and its first lines give the command to run it.
 It stores `SETUP.INI` and the save files in its `Library/Application Support/Raptor` folder.
 
 ## License

@@ -20,6 +20,7 @@ targets:
           - "mpucorea.cpp"   # macOS MIDI through a synthesizer that iOS lacks
           - "mpucorem.cpp"   # macOS MIDI to an external device
       - path: scene.m
+      - path: orientation.c
       - path: ../data
         type: folder
         buildPhase: resources
@@ -77,7 +78,8 @@ targets:
         GCSupportsGameMode: true
         # The game's screen is wider than it is tall, so the app stays in
         # landscape. On an iPad and on an iPhone Duo's inner display, iOS
-        # rotates the window with the device regardless of this list.
+        # rotates the window with the device regardless of this list, so
+        # ios/scene.m also asks iOS to lock a landscape window's orientation.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
