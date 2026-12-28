@@ -180,6 +180,10 @@ In the menus, the hangar, and the shop, the pointer follows your finger and clic
 The hangar shows the name of the room under the pointer, so you can slide from room to room and lift to enter the room you want.
 The screen keyboard appears when you enter a new pilot's name and callsign.
 
+In a level, drag anywhere to move the ship by the distance that your finger moves.
+The ship follows at the same top speed as with a mouse or the keyboard.
+The guns fire while your finger is down.
+
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.
 There, the app asks iOS to lock the window's orientation while the window is in landscape.

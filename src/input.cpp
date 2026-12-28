@@ -271,9 +271,15 @@ IPT_GetMouse(
     xm = ptrx - plx;
     ym = ptry - ply;
     
+    // With a mouse, the ship moves an eighth of the distance to the pointer
+    // each tick, up to 10 pixels. On iOS a finger moves the pointer, and at
+    // that rate the ship follows the finger too slowly. So on iOS the ship
+    // moves the whole distance each tick, still up to 10 pixels.
     if (xm)
     {
+#ifndef __IPHONEOS__
         xm >>= 3;
+#endif //__IPHONEOS__
         
         if (!xm)
             xm = 1;
@@ -285,7 +291,9 @@ IPT_GetMouse(
     
     if (ym)
     {
+#ifndef __IPHONEOS__
         ym >>= 3;
+#endif //__IPHONEOS__
         
         if (!ym)
             ym = 1;
@@ -370,6 +378,11 @@ IPT_Start(
     PTR_DrawCursor(0);
     PTR_Pause(1);
     ipt_start = 1;
+#ifdef __IPHONEOS__
+    // The menus leave the pointer where the last tap was. Put the pointer on
+    // the ship, so that the ship stays where it is until a finger drags it.
+    PTR_SetPos(playerx + PLAYERWIDTH / 2, playery + PLAYERHEIGHT / 2);
+#endif //__IPHONEOS__
     // TSM_ResumeService(ipt_tsm);
 }
 
