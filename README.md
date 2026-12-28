@@ -170,6 +170,8 @@ xcodegen
 ```
 `ios/build-sdl.sh` builds SDL2 as a static library and takes a few minutes. Run it again only after the submodule changes.
 `ios/import-data.sh` stops with an error if `FILE0000.GLB` or `FILE0001.GLB` is missing from the folder.
+`ios/make-icon.py` draws the icons of both apps and the tvOS Top Shelf images.
+The generated files are in the repository, so run `uv run ios/make-icon.py` only after you change the script.
 Then open `ios/Raptor.xcodeproj` in Xcode and run the `Raptor` scheme.
 To run the app on a device, first set `DEVELOPMENT_TEAM` in `ios/project.yml` to your own team and run `xcodegen` again.
 The app has the iCloud capability.
