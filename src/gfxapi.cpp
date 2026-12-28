@@ -5,6 +5,7 @@
 #include "gfxapi.h"
 #include "i_video.h"
 #include "entypes.h"
+#include "interp.h"
 
 char *displaybuffer;
 char *displayscreen;
@@ -693,6 +694,8 @@ GFX_ShadeShape(
     int y                  // INPUT : y position
 )
 {
+    INTERP_RECORD(interp_shade(opt, inmem, x, y));
+
     GFX_PIC* h = (GFX_PIC*)inmem;
     GFX_SPRITE* ah;
     char rval;
@@ -1024,6 +1027,8 @@ GFX_Line(
     int color              // INPUT : color ( 0 - 255 )
 )
 {
+    INTERP_RECORD(interp_line(x, y, x2, y2, color));
+
     int addx = 1;
     int addy = 1;
     int dely = y2 - y;
@@ -1431,6 +1436,8 @@ GFX_PutSprite(
     int y                  // INPUT : y pos
 )
 {
+    INTERP_RECORD(interp_sprite(inmem, x, y));
+
     GFX_PIC *h = (GFX_PIC*)inmem;
     GFX_SPRITE *ah;
     char rval;

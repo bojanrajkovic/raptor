@@ -4,6 +4,7 @@
 #include "rap.h"
 #include "gfxapi.h"
 #include "windows.h"
+#include "interp.h"
 
 #define MAX_SHADES 8
 
@@ -58,6 +59,8 @@ FLAME_Up(
     int frame             // INPUT : frame
 )
 {
+    INTERP_RECORD(interp_flame(true, ix, iy, width, frame));
+
     char *outbuf;
     int y, addx, loop, num;
     unsigned int curs;
@@ -111,6 +114,8 @@ FLAME_Down(
     int frame              // INPUT : frame
 )
 {
+    INTERP_RECORD(interp_flame(false, ix, iy, width, frame));
+
     char *outbuf;
     int y, loop, addx;
     unsigned int curs;

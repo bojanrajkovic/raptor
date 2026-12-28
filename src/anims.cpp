@@ -8,6 +8,7 @@
 #include "tile.h"
 #include "fileids.h"
 #include "entypes.h"
+#include "interp.h"
 
 #define MAX_ANIMLIB 25
 #define MAX_ANIMS   100
@@ -409,6 +410,7 @@ ANIMS_DisplayGround(
         if (cur->groundflag)
             continue;
         
+        INTERP_KEY(cur, true);
         pic = (char*)GLB_GetItem(cur->item);
         
         if (cur->lib->transparent)
@@ -434,6 +436,7 @@ ANIMS_DisplaySky(
         if (cur->groundflag != MID_AIR)
             continue;
         
+        INTERP_KEY(cur, false);
         pic = (char*)GLB_GetItem(cur->item);
         
         if (cur->lib->transparent)
@@ -460,6 +463,7 @@ ANIMS_DisplayHigh(
         if (cur->groundflag != HIGH_AIR)
             continue;
         
+        INTERP_KEY(cur, false);
         pic = (char*)GLB_GetItem(cur->item);
         
         if (cur->lib->transparent)

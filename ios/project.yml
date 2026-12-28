@@ -24,6 +24,7 @@ targets:
       - path: layout.c
       - path: touch.cpp
       - path: buttons.cpp
+      - path: interp.cpp
       - path: pause.cpp
       - path: resume.cpp
       - path: ../data
@@ -71,6 +72,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIStatusBarHidden: true
+        # Lets an iPhone's display refresh at 120 Hz for the frames that the
+        # app draws between ticks.
+        CADisableMinimumFrameDurationOnPhone: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:

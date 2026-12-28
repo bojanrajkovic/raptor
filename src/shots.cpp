@@ -11,6 +11,7 @@
 #include "objects.h"
 #include "fileids.h"
 #include "entypes.h"
+#include "interp.h"
 
 SHOTS shots[MAX_SHOTS];
 
@@ -1270,10 +1271,12 @@ SHOTS_Display(
             break;
         
         case S_SHOOT:
+            INTERP_KEY(shot, false);
             GFX_PutSprite(shot->pic, shot->x, shot->y);
             break;
         
         case S_LINE:
+            INTERP_KEY(NULL, false);
             GFX_Line(player_cx + 1, player_cy, shot->move.x, shot->move.y, 69);
             GFX_Line(player_cx - 1, player_cy, shot->move.x, shot->move.y, 69);
             GFX_Line(player_cx, player_cy, shot->move.x, shot->move.y, 64);
@@ -1281,6 +1284,7 @@ SHOTS_Display(
             break;
         
         case S_BEAM:
+            INTERP_SHIP_KEY(shot);
             for (loop = shot->move.y2; loop < shot->y; loop += 3)
             {
                 GFX_PutSprite(shot->pic, shot->x, loop);

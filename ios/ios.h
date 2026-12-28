@@ -70,6 +70,15 @@ void ios_buttons_update(void);
 // ios_place_picture returned for this frame.
 void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *layout);
 
+// Returns whether the display has refreshed since the last call. Sets
+// `shown_at` to the time, in seconds on ios_now's clock, when a frame drawn
+// now will be on the screen. It returns at once, and it returns false while
+// the display isn't refreshing, such as when the app is in the background.
+bool ios_frame_due(double *shown_at);
+
+// Returns the current time in seconds, on the clock that ios_frame_due uses.
+double ios_now(void);
+
 // Starts watching for the app to leave the foreground and to return to it.
 // Call it once, after SDL starts.
 void ios_watch_app(void);

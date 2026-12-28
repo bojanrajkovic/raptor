@@ -18,6 +18,7 @@
 #include "input.h"
 #include "fileids.h"
 #include "entypes.h" 
+#include "interp.h"
 
 #define NORM_SHOOT  -1
 #define START_SHOOT   0
@@ -1003,6 +1004,7 @@ void ENEMY_Think(
             continue;
         }
         
+        INTERP_KEY(sprite, false);
         if (LE_LONG(curlib->shadow))
         {
             if (sprite->groundflag)
@@ -1182,6 +1184,7 @@ ENEMY_DisplayGround(
     {
         if (!spt->groundflag)
             continue;
+        INTERP_KEY(spt, true);
         GFX_PutSprite((char*)GLB_GetItem(spt->item), spt->x, spt->y);
     }
 }
@@ -1202,6 +1205,7 @@ ENEMY_DisplaySky(
         if (spt->groundflag)
             continue;
         
+        INTERP_KEY(spt, false);
         GFX_PutSprite((char*)GLB_GetItem(spt->item), spt->x, spt->y);
         
         for (i = 0; i < LE_LONG(spt->lib->numengs); i++)

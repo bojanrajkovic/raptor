@@ -195,6 +195,55 @@ static void describe_window(UIWindowScene *scene)
 
 @end
 
+// Counts the display's refreshes for ios_frame_due. `frame:` runs at each
+// refresh on the clock's own thread, because the game's thread runs its run
+// loop less often than the display refreshes.
+@interface RaptorFrameClock : NSObject
+@end
+
+// `frame:` signals this once for each refresh.
+static dispatch_semaphore_t frameSignal;
+
+// The time when a frame drawn after the latest refresh will be on the screen.
+static double frameTime;
+
+@implementation RaptorFrameClock
+
+- (void)frame:(CADisplayLink *)link
+{
+	frameTime = link.targetTimestamp;
+	dispatch_semaphore_signal(frameSignal);
+}
+
+- (void)run:(CADisplayLink *)link
+{
+	[link addToRunLoop:NSRunLoop.currentRunLoop forMode:NSDefaultRunLoopMode];
+	[NSRunLoop.currentRunLoop run];
+}
+
+@end
+
+static void start_frame_clock(void)
+{
+	frameSignal = dispatch_semaphore_create(0);
+
+	RaptorFrameClock *clock = [[RaptorFrameClock alloc] init];
+
+	// The scene's display link follows the scene from one display to another.
+	CADisplayLink *link;
+	if (@available(iOS 27.0, *))
+		link = [connectedScene displayLinkWithTarget:clock selector:@selector(frame:)];
+	else
+		link = [CADisplayLink displayLinkWithTarget:clock selector:@selector(frame:)];
+
+	// Ask for the display's fastest rate. An iPhone refreshes faster than
+	// 60 Hz only when Info.plist sets CADisableMinimumFrameDurationOnPhone,
+	// so this app sets it.
+	link.preferredFrameRateRange = CAFrameRateRangeMake(80, 120, 120);
+
+	[NSThread detachNewThreadSelector:@selector(run:) toTarget:clock withObject:link];
+}
+
 void ios_init_window(SDL_Window *window)
 {
 	SDL_SysWMinfo info;
@@ -211,6 +260,24 @@ void ios_init_window(SDL_Window *window)
 
 	info.info.uikit.window.windowScene = connectedScene;
 	sdlWindow = window;
+
+	start_frame_clock();
+}
+
+bool ios_frame_due(double *shown_at)
+{
+	bool due = false;
+
+	while (dispatch_semaphore_wait(frameSignal, DISPATCH_TIME_NOW) == 0)
+		due = true;
+
+	*shown_at = frameTime;
+	return due;
+}
+
+double ios_now(void)
+{
+	return CACurrentMediaTime();
 }
 
 IosLayout ios_place_picture(SDL_Window *window)

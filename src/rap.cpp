@@ -28,6 +28,7 @@
 #include "enemy.h"
 #include "shadow.h"
 #include "flame.h"
+#include "interp.h"
 #ifdef __IPHONEOS__
 #include "ios.h"
 #endif //__IPHONEOS__
@@ -1063,10 +1064,14 @@ Do_Game(
         ANIMS_Think();
         OBJS_Think();
         
+        INTERP_KEY(&plr, false);
         if (draw_player)
             SHADOW_Add(curship[playerpic + g_flash], playerx, playery);
         
         TILE_Display();
+#ifdef __IPHONEOS__
+        interp_begin();
+#endif //__IPHONEOS__
         SHADOW_DisplayGround();
         ENEMY_DisplayGround();
         SHADOW_DisplaySky();
@@ -1077,6 +1082,7 @@ Do_Game(
         BONUS_Display();
         ANIMS_DisplaySky();
         
+        INTERP_KEY(&plr, false);
         if (draw_player)
         {
             FLAME_Down(player_cx - o_engine[playerpic] - 3, player_cy + 15, 4, gl_cnt % 2);
@@ -1115,8 +1121,19 @@ Do_Game(
                 RAP_PaletteStuff();
         }
         
+        INTERP_KEY(NULL, false);
         RAP_DisplayStats();
         
+#ifdef __IPHONEOS__
+        // Show a frame at each display refresh until this tick ends, in
+        // place of the one frame that the tick drew. During a megabomb's
+        // fade and shake, show only the tick's frame.
+        interp_end();
+        const bool shown = !fadeflag && interp_show(local_cnt + 3);
+#else
+        const bool shown = false;
+#endif //__IPHONEOS__
+
         while (GFX_GetFrameCount() - local_cnt < 3)
         {
         }
@@ -1125,7 +1142,7 @@ Do_Game(
         
         if (fadeflag)
             TILE_ShakeScreen();
-        else
+        else if (!shown)
             TILE_DisplayScreen();
 
 #ifdef __IPHONEOS__

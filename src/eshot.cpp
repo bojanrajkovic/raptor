@@ -13,6 +13,7 @@
 #include "input.h"
 #include "fileids.h"
 #include "entypes.h"
+#include "interp.h"
 
 #define MAX_ESHOT 80
 
@@ -517,6 +518,8 @@ ESHOT_Display(
     
     for (shot = first_eshot.next; shot !=&last_eshot; shot = shot->next)
     {
+        INTERP_KEY(shot, false);
+
         if (shot->type == ES_LASER)
         {
             for (loop = shot->y; loop < shot->move.y2; loop += 3)

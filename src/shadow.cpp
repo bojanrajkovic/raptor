@@ -5,6 +5,7 @@
 #include "windows.h"
 #include "glbapi.h"
 #include "entypes.h"
+#include "interp.h"
 
 char sdtablemem[516];
 char *sdtable;
@@ -14,6 +15,7 @@ typedef struct
     int item;
     int x;
     int y;
+    const void *object;    // the game object that casts the shadow
 }SHADOW;
 
 #define MAX_SHADOWS 50
@@ -35,6 +37,8 @@ SHADOW_Draw(
     int y                  // INPUT : y position of sprite
 )
 {
+    INTERP_RECORD(interp_shadow(pic, x, y));
+
     GFX_PIC *h = (GFX_PIC*)pic;
     GFX_SPRITE *ah;
     int lx, ly, oldsy, sx, sy, ox, oy, x2, y2, oldy, drawflag;
@@ -157,6 +161,7 @@ SHADOW_Add(
         cur->item = item;
         cur->x = x;
         cur->y = y;
+        cur->object = INTERP_OBJECT();
         
         num_shadows++;
     }
@@ -180,6 +185,7 @@ SHADOW_GAdd(
         cur->item = item;
         cur->x = x - 3;
         cur->y = y + 4;
+        cur->object = INTERP_OBJECT();
         
         num_gshadows++;
     }
@@ -203,6 +209,7 @@ SHADOW_DisplaySky(
     while (--num_shadows != -1)
     {
         pic = GLB_GetItem(cur->item);
+        INTERP_KEY(cur->object, false);
         SHADOW_Draw(pic, cur->x, cur->y);
         cur++;
     }
@@ -228,6 +235,7 @@ SHADOW_DisplayGround(
     while (--num_gshadows != -1)
     {
         pic = GLB_GetItem(cur->item);
+        INTERP_KEY(cur->object, true);
         GFX_ShadeShape(DARK, (char*)pic, cur->x, cur->y);
         cur++;
     }
