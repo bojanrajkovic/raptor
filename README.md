@@ -172,6 +172,8 @@ xcodegen
 `ios/import-data.sh` stops with an error if `FILE0000.GLB` or `FILE0001.GLB` is missing from the folder.
 Then open `ios/Raptor.xcodeproj` in Xcode and run the `Raptor` scheme.
 To run the app on a device, first set `DEVELOPMENT_TEAM` in `ios/project.yml` to your own team and run `xcodegen` again.
+The app has the iCloud capability.
+To sign the app, Xcode needs an account for that team in its Accounts settings.
 
 The app plays its music as General MIDI through the [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) soundfont, which Xcode copies into the app.
 To hear the AdLib emulator instead, set `CardType=5` under `[Music]` in `SETUP.INI`.
@@ -227,6 +229,18 @@ The app stores the pilot in `RESUME.FIL`, which is separate from the files that 
 It stores the record of the level in `LEVEL.RPL`.
 `ios/replayfile_test.c` tests how the app reads `LEVEL.RPL`.
 The command to build and run it is in the comment at the top of the file.
+
+With iCloud Drive on, the app keeps a copy of each pilot file, `CHAR0000.FIL` to `CHAR0009.FIL`, in a Raptor folder in iCloud Drive.
+The Files app and a Mac show that folder.
+When you save a pilot, the app updates the copy.
+When another device updates the copy, the app replaces its own pilot file with the new copy.
+When you delete a pilot, the app replaces its copy with an empty file, and the other devices delete their pilot too.
+If two devices change the same pilot before either one syncs, the app keeps the pilot that reached iCloud Drive first.
+It saves the other pilot in the same folder under a name such as `CHAR0000 (replaced 2026-01-31 12.00.00).FIL`.
+To get that pilot back, give the file the name of a pilot file that is empty or isn't in the folder.
+The settings and the files for resuming a game stay on the device.
+Without iCloud Drive, the pilots stay on the device.
+`ios/savesync_test.c` tests how the app chooses which file replaces the other.
 
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.

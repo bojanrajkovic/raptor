@@ -11,3 +11,4 @@ build
 /data/
 /ios/Raptor.xcodeproj/
 /ios/Info.plist
+/ios/Raptor.entitlements

@@ -23,6 +23,9 @@
 #include "winids.h"
 #include "prefapi.h"
 #include "i_video.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 #ifdef _WIN32
 #include <io.h>
@@ -34,8 +37,6 @@
 #include <windows.h>
 #define PATH_MAX MAX_PATH
 #endif // _MSC_VER
-
-#define MAX_SAVE  10
 
 char cdpath[PATH_MAX];
 char g_setup_ini[PATH_MAX];
@@ -679,6 +680,11 @@ RAP_SavePlayer(
     free(savebuffer);
     SaveResetReadWritePosition();
     
+#ifdef __IPHONEOS__
+    if (!resumeflag)
+        ios_saves_sync();
+#endif //__IPHONEOS__
+
     return rval;
 }
 
@@ -916,6 +922,9 @@ RAP_LoadWin(
                 if (WIN_AskBool(temp))
                 {
                     remove(filenames[pos]);
+#ifdef __IPHONEOS__
+                    ios_saves_sync();
+#endif //__IPHONEOS__
                     WIN_Msg("Pilot Removed !");
                     filenames[pos][0] = 0;
                     pos++;

@@ -31,6 +31,8 @@ targets:
       - path: replay.cpp
       - path: replayfile.c
       - path: resume.cpp
+      - path: saves.mm
+      - path: savesync.c
       - path: ../data
         type: folder
         buildPhase: resources
@@ -69,11 +71,29 @@ targets:
         MARKETING_VERSION: "0.8.2"
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1,2"
+    entitlements:
+      path: Raptor.entitlements
+      properties:
+        # saves.mm keeps a copy of each pilot file in the app's iCloud Drive
+        # folder.
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.coderinserepeat.raptor
+        com.apple.developer.icloud-services:
+          - CloudDocuments
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.com.coderinserepeat.raptor
     info:
       path: Info.plist
       properties:
         CFBundleDisplayName: Raptor
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Shows the app's iCloud Drive folder in the Files app and on a Mac.
+        # The system reads this only when CURRENT_PROJECT_VERSION increases.
+        NSUbiquitousContainers:
+          iCloud.com.coderinserepeat.raptor:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Raptor
+            NSUbiquitousContainerSupportedFolderLevels: Any
         UILaunchScreen: {}
         UIStatusBarHidden: true
         # Lets an iPhone's display refresh at 120 Hz for the frames that the

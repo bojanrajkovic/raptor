@@ -79,6 +79,17 @@ bool ios_frame_due(double *shown_at);
 // Returns the current time in seconds, on the clock that ios_frame_due uses.
 double ios_now(void);
 
+// Syncs the pilot files with their copies in the app's iCloud Drive folder,
+// then starts watching that folder for changes. Call it once at startup,
+// after the engine chooses its save folder and before it reads a pilot file.
+// Without iCloud, this function and ios_saves_sync leave the pilot files as
+// they are.
+void ios_saves_start(void);
+
+// Syncs each pilot file with its copy in iCloud Drive. Call it after the
+// game writes or deletes a pilot file.
+void ios_saves_sync(void);
+
 // Starts watching for the app to leave the foreground and to return to it.
 // Call it once, after SDL starts.
 void ios_watch_app(void);

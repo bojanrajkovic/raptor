@@ -2,6 +2,9 @@
 
 #include "rap.h"
 
+// The number of pilot files.
+#define MAX_SAVE  10
+
 typedef struct 
 {
     int link;

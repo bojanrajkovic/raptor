@@ -1345,6 +1345,10 @@ main(
 
     RAP_InitLoadSave();
     
+#ifdef __IPHONEOS__
+    ios_saves_start();
+#endif //__IPHONEOS__
+
 #if _WIN32 || __linux__ || __APPLE__
     if (access(RAP_SetupFilename(), 0))
     {

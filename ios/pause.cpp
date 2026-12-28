@@ -42,6 +42,10 @@ static int SDLCALL watch(void *userdata, SDL_Event *event)
 	else if (event->type == SDL_APP_DIDENTERFOREGROUND)
 	{
 		active = true;
+
+		// Another device may have saved a pilot while this app was in the
+		// background.
+		ios_saves_sync();
 	}
 
 	return 0;
