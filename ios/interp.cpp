@@ -51,9 +51,9 @@ struct Op
 	Kind kind;
 
 	// The object that the call draws, whether the call draws something that
-	// moves with the background (a ground object or a shadow), and how many calls drew the object before this one. A call
-	// pairs with the call that had the same object, kind, and count in the
-	// tick before.
+	// moves with the background (a ground object or a shadow), and how many
+	// calls drew the object before this one. A call pairs with the call that
+	// had the same object, kind, and count in the tick before.
 	const void *key;
 	bool ground;
 	int count;
