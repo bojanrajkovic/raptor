@@ -199,6 +199,13 @@ On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with
 There, the app asks iOS to lock the window's orientation while the window is in landscape.
 It releases the lock only while the device is held in the opposite landscape orientation, so that iOS can turn the window over.
 `ios/orientation_test.c` tests when the app locks the orientation, and its first lines give the command to run it.
+
+The picture keeps its 4:3 shape and fills the screen's height.
+The app centers the picture unless a centered picture would lie under a camera cutout at the screen's side.
+On an iPhone Duo's outer screen, the picture is too wide to clear the cutout, so it lies against the opposite side.
+The app keeps a level's buttons out of the strip that holds the cutout. On the outer screen, one button then covers a corner of the playfield.
+`ios/layout_test.c` tests where the picture goes.
+On an iPhone Duo, the app draws at the resolution of the screen that's on.
 It stores `SETUP.INI` and the save files in its `Library/Application Support/Raptor` folder.
 
 ## License

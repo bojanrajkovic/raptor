@@ -10,6 +10,7 @@
 #import <UIKit/UIKit.h>
 
 #include "ios.h"
+#include "layout.h"
 #include "orientation.h"
 
 #include "SDL_syswm.h"
@@ -210,6 +211,62 @@ void ios_init_window(SDL_Window *window)
 
 	info.info.uikit.window.windowScene = connectedScene;
 	sdlWindow = window;
+}
+
+IosLayout ios_place_picture(SDL_Window *window)
+{
+	IosLayout layout = { 0 };
+	SDL_Renderer *const renderer = SDL_GetRenderer(window);
+	SDL_SysWMinfo info;
+	SDL_VERSION(&info.version);
+	if (!SDL_GetWindowWMInfo(window, &info))
+		return layout;
+
+	UIWindow *const uiWindow = info.info.uikit.window;
+	int logical_w, logical_h;
+	SDL_RenderGetLogicalSize(renderer, &logical_w, &logical_h);
+
+	// The scale of the renderer's layer is the number of pixels in a point.
+	// SDL sets it once, from the screen that's on when SDL creates the
+	// renderer. iPhone Duo's two screens have different scales, so set the
+	// scale again after a fold or an unfold.
+	CAMetalLayer *const layer = (__bridge CAMetalLayer *)SDL_RenderGetMetalLayer(renderer);
+	const CGFloat scale = uiWindow.screen.nativeScale;
+	if (layer != nil && layer.contentsScale != scale)
+	{
+		layer.contentsScale = scale;
+		layer.drawableSize = CGSizeMake(layer.bounds.size.width * scale, layer.bounds.size.height * scale);
+
+		// Set the logical size again so that SDL recalculates the picture's
+		// size.
+		SDL_RenderSetLogicalSize(renderer, logical_w, logical_h);
+	}
+
+	int screen_w, screen_h;
+	float scale_x, scale_y;
+	SDL_GetRendererOutputSize(renderer, &screen_w, &screen_h);
+	SDL_RenderGetScale(renderer, &scale_x, &scale_y);
+
+	const float pixels_in_point = screen_w / uiWindow.bounds.size.width;
+	layout.left_inset = uiWindow.safeAreaInsets.left * pixels_in_point;
+	layout.right_inset = uiWindow.safeAreaInsets.right * pixels_in_point;
+
+	// The renderer's viewport is the picture's place on the screen, in whole
+	// game pixels. SDL centers it. Calculate the viewport for each frame.
+	// SDL rounds the viewport that it reports, so reading the viewport and
+	// setting it again can move the picture.
+	const float picture_w = logical_w * scale_x, picture_h = logical_h * scale_y;
+	const float x = layout_picture_x(screen_w, picture_w, layout.left_inset, layout.right_inset);
+	const SDL_Rect viewport = {
+		(int)(x / scale_x),
+		(int)((screen_h - picture_h) / 2 / scale_y),
+		logical_w,
+		logical_h,
+	};
+	SDL_RenderSetViewport(renderer, &viewport);
+
+	layout.picture = (SDL_FRect){ viewport.x * scale_x, viewport.y * scale_y, picture_w, picture_h };
+	return layout;
 }
 
 void ios_show_keyboard(float bottom)

@@ -13,6 +13,26 @@ extern "C" {
 // before SDL shows the window.
 void ios_init_window(SDL_Window *window);
 
+// Where the game's picture and the unsafe strips are on the screen, in
+// pixels.
+typedef struct
+{
+	SDL_FRect picture;
+
+	// The widths of the strips at the screen's left and right sides that
+	// iOS marks as unsafe, such as the strip that holds a camera cutout.
+	float left_inset, right_inset;
+} IosLayout;
+
+// Prepares the renderer for a frame, and returns where the picture is. Call
+// it before drawing each frame.
+//
+// It sets the renderer's scale to the scale of the screen that's on, so
+// that the app draws at that screen's resolution after iPhone Duo folds or
+// unfolds. It also moves the picture off center where the picture would
+// otherwise lie under a camera cutout. layout.h describes where it goes.
+IosLayout ios_place_picture(SDL_Window *window);
+
 // Shows the screen keyboard. `bottom` is the lower edge of the text being
 // typed, as a fraction of the window's height. SDL moves the picture up far
 // enough to keep that edge above the keyboard. SDL_StopTextInput hides the
@@ -46,8 +66,9 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y);
 void ios_buttons_update(void);
 
 // Draws the buttons while the player flies the ship. Call it after the
-// game's picture is drawn and before SDL_RenderPresent.
-void ios_buttons_draw(SDL_Renderer *renderer);
+// game's picture is drawn and before SDL_RenderPresent. `layout` is what
+// ios_place_picture returned for this frame.
+void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *layout);
 
 #ifdef __cplusplus
 }

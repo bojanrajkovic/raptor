@@ -21,6 +21,7 @@ targets:
           - "mpucorem.cpp"   # macOS MIDI to an external device
       - path: scene.m
       - path: orientation.c
+      - path: layout.c
       - path: touch.cpp
       - path: buttons.cpp
       - path: ../data

@@ -49,11 +49,10 @@ struct Button
 
 static Button buttons[BUTTONS];
 
-// The screen's size in pixels at the last draw.
+// The screen's size in pixels at the last draw, and where the picture and
+// the unsafe strips were.
 static int screen_w, screen_h;
-
-// Where the game's picture was on the screen at the last draw, in pixels.
-static SDL_FRect picture;
+static IosLayout layout;
 
 // The engine reads the Esc key and the mouse buttons once a tick, and a tick
 // lasts 43 ms. A tap can be shorter than a tick, so a button stays pressed
@@ -81,9 +80,11 @@ static void place_buttons(void)
 {
 	const float size = 0.16f * screen_h, menu_size = 0.1f * screen_h, margin = 0.04f * screen_h;
 
-	buttons[MENU].rect = { screen_w - margin - menu_size, margin, menu_size, menu_size };
-	buttons[WEAPON].rect = { screen_w - margin - size, screen_h - margin - size, size, size };
-	buttons[BOMB].rect = { margin, screen_h - margin - size, size, size };
+	const float left = layout.left_inset + margin, right = screen_w - layout.right_inset - margin;
+
+	buttons[MENU].rect = { right - menu_size, margin, menu_size, menu_size };
+	buttons[WEAPON].rect = { right - size, screen_h - margin - size, size, size };
+	buttons[BOMB].rect = { left, screen_h - margin - size, size, size };
 }
 
 // Presses or releases the Esc key through SDL's event queue, which is where
@@ -118,7 +119,8 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y)
 		if (!visible())
 			return false;
 
-		const SDL_FPoint point = { picture.x + x * picture.w, picture.y + y * picture.h };
+		const SDL_FRect *picture = &layout.picture;
+		const SDL_FPoint point = { picture->x + x * picture->w, picture->y + y * picture->h };
 
 		for (int i = 0; i < BUTTONS; ++i)
 		{
@@ -263,29 +265,24 @@ static void draw_icon(SDL_Renderer *renderer, const Button *button, const Icon *
 	SDL_RenderCopyF(renderer, icon->texture, NULL, &to);
 }
 
-void ios_buttons_draw(SDL_Renderer *renderer)
+void ios_buttons_draw(SDL_Renderer *renderer, const IosLayout *frame_layout)
 {
 	if (!visible())
 		return;
 
-	// The engine draws in the picture's 320x200 units, and it clears the
-	// screen with the current draw color. Draw in screen pixels here, and
-	// put the engine's settings back afterward.
-	int logical_w, logical_h;
+	// The engine draws in the picture's 320x200 units and inside the
+	// picture, and it clears the screen with the current draw color. Draw in
+	// screen pixels and on the whole screen here, and put the engine's
+	// settings back afterward.
 	Uint8 r, g, b, a;
-	SDL_Rect viewport;
 	float scale_x, scale_y;
-	SDL_RenderGetLogicalSize(renderer, &logical_w, &logical_h);
 	SDL_GetRenderDrawColor(renderer, &r, &g, &b, &a);
-	SDL_RenderGetViewport(renderer, &viewport);
 	SDL_RenderGetScale(renderer, &scale_x, &scale_y);
-	SDL_RenderSetLogicalSize(renderer, 0, 0);
-
-	// The viewport is the picture's place on the screen, in the picture's
-	// units.
-	picture = { viewport.x * scale_x, viewport.y * scale_y, viewport.w * scale_x, viewport.h * scale_y };
+	SDL_RenderSetScale(renderer, 1, 1);
+	SDL_RenderSetViewport(renderer, NULL);
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
+	layout = *frame_layout;
 	SDL_GetRendererOutputSize(renderer, &screen_w, &screen_h);
 	place_buttons();
 
@@ -315,5 +312,6 @@ void ios_buttons_draw(SDL_Renderer *renderer)
 
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 	SDL_SetRenderDrawColor(renderer, r, g, b, a);
-	SDL_RenderSetLogicalSize(renderer, logical_w, logical_h);
+	SDL_RenderSetScale(renderer, scale_x, scale_y);
+	ios_place_picture(SDL_RenderGetWindow(renderer));
 }

@@ -844,6 +844,10 @@ void I_FinishUpdate (void)
 
     SDL_UpdateTexture(texture, NULL, argbbuffer->pixels, argbbuffer->pitch);
 
+#ifdef __IPHONEOS__
+    const IosLayout layout = ios_place_picture(screen);
+#endif //__IPHONEOS__
+
     // Make sure the pillarboxes are kept clear each frame.
 
     SDL_RenderClear(renderer);
@@ -860,7 +864,7 @@ void I_FinishUpdate (void)
     SDL_RenderCopy(renderer, texture_upscaled, NULL, NULL);
 
 #ifdef __IPHONEOS__
-    ios_buttons_draw(renderer);
+    ios_buttons_draw(renderer, &layout);
 #endif //__IPHONEOS__
 
     // Draw!
