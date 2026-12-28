@@ -30,9 +30,19 @@ typedef struct
 // It sets the renderer's scale to the scale of the screen that's on, so
 // that the app draws at that screen's resolution after iPhone Duo folds or
 // unfolds. It also moves the picture off center where the picture would
-// otherwise lie under a camera cutout, and it shrinks the picture to fit
-// above the screen keyboard. layout.h describes both.
+// otherwise lie under a camera cutout. layout.h describes where the picture
+// goes.
 IosLayout ios_place_picture(SDL_Window *window);
+
+// Asks the player for a new pilot's name and callsign in a system popup, and
+// blocks until the player answers. The system keeps the popup above the
+// screen keyboard, so the game's picture stays where it is.
+//
+// `name` and `callsign` are buffers of `size` bytes each. The popup's fields
+// start with the text in the buffers. When the player chooses OK, the call
+// copies the player's text into the buffers as ASCII and returns true. When
+// the player chooses Cancel, it returns false.
+bool ios_ask_pilot(char *name, char *callsign, size_t size);
 
 // Moves the pointer to a finger's position, and presses the mouse button when
 // that finger lifts. `type` is SDL_FINGERDOWN, SDL_FINGERMOTION, or

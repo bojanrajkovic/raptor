@@ -231,5 +231,6 @@ int SWD_GetFieldXYL(int handle, int field_id, int* x, int* y, int* lx, int* ly);
 void SWD_SetWinDrawFunc(int handle, void (*infunc)(SWD_DLG*));
 void SWD_SetFieldPtr(int handle, int field);
 int SWD_GetFieldText(int handle, int field_id, char *out_text);
+int SWD_GetFieldInputOpt(int handle, int field_id);
 int SWD_GetFieldItem(int handle, int field_id);
 void SWD_SetClearFlag(int inflag);

@@ -719,6 +719,47 @@ askdiff_exit:
     return rval;
 }
 
+#ifdef __IPHONEOS__
+/***************************************************************************
+AskPilot () - Asks for the pilot's name and callsign in a popup, and writes
+              them to the Register Window's fields
+ ***************************************************************************/
+static void
+AskPilot(
+    int window
+)
+{
+    const int fields[2] = { REG_NAME, REG_CALLSIGN };
+    // SWD_SetFieldText copies a field's full length from the text it's given,
+    // even when the text is shorter. So each buffer is longer than either
+    // field.
+    char text[2][64] = { "", "" };
+    int loop;
+
+    SWD_GetFieldText(window, REG_NAME, text[0]);
+    SWD_GetFieldText(window, REG_CALLSIGN, text[1]);
+
+    if (!ios_ask_pilot(text[0], text[1], sizeof(text[0])))
+        return;
+
+    for (loop = 0; loop < 2; loop++)
+    {
+        // In an I_TOUPPER field, the form converts what the player types to
+        // uppercase, so convert the popup's text too.
+        if (SWD_GetFieldInputOpt(window, fields[loop]) == I_TOUPPER)
+        {
+            for (char *c = text[loop]; *c; c++)
+                *c = toupper(*c);
+        }
+
+        SWD_SetFieldText(window, fields[loop], text[loop]);
+    }
+
+    SWD_ShowAllWindows();
+    GFX_DisplayUpdate();
+}
+#endif //__IPHONEOS__
+
 /***************************************************************************
 WIN_Register () - Register Window
  ***************************************************************************/
@@ -768,7 +809,7 @@ WIN_Register(
 #endif //__ANDROID__
 
 #ifdef __IPHONEOS__
-    SDL_StartTextInput();
+    AskPilot(window);
 #endif //__IPHONEOS__
 
     while (1)
@@ -850,6 +891,15 @@ WIN_Register(
             
             case REG_VIEWREG:
                 opt = dlg.sfield;
+#ifdef __IPHONEOS__
+                if (mouseb1)
+                {
+                    while (IMS_IsAck())
+                    {
+                    }
+                    AskPilot(window);
+                }
+#endif //__IPHONEOS__
                 if (opt != oldopt)
                 {
                     SWD_SetFieldText(window, REG_TEXT, regtext[0]);
@@ -940,10 +990,6 @@ reg_exit:
     if ((control == 1) || (control == 2 && !joy_ipt_MenuNew))
         SDL_StopTextInput();
 #endif //__ANDROID__
-
-#ifdef __IPHONEOS__
-    SDL_StopTextInput();
-#endif //__IPHONEOS__
 
     if (rval)
     {

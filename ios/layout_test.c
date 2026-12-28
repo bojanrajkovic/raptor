@@ -29,20 +29,6 @@ int main(void)
 	// With equal strips that it can't clear, the picture stays centered.
 	assert(layout_picture_x(678, 621, 84, 84) == 28.5f);
 
-	// With no screen keyboard, the picture stays the same size.
-	assert(layout_keyboard_shrink(924, 924, 0) == 1);
-
-	// When the keyboard covers half of a full-height picture, the picture
-	// shrinks to half its size.
-	assert(layout_keyboard_shrink(900, 900, 450) == 0.5f);
-
-	// A picture that already fits above the keyboard stays the same size.
-	assert(layout_keyboard_shrink(900, 400, 450) == 1);
-
-	// When the keyboard covers the whole screen, the picture stays the same
-	// size.
-	assert(layout_keyboard_shrink(900, 900, 900) == 1);
-
 	puts("layout: ok");
 	return 0;
 }
