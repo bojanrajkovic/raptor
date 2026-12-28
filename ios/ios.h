@@ -35,6 +35,20 @@ void ios_touch_update(void);
 void ios_touch_pointer(int *x, int *y);
 void ios_touch_set_pointer(int x, int y);
 
+// Presses or releases a button for a finger event, and returns whether a
+// button handled the event. `x` and `y` are the finger's position as SDL
+// reports it, in fractions of the picture's width and height. When this
+// returns false, pass the event to ios_touch.
+bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y);
+
+// Releases each button once its finger has lifted. Call it each time the
+// engine reads its events.
+void ios_buttons_update(void);
+
+// Draws the buttons while the player flies the ship. Call it after the
+// game's picture is drawn and before SDL_RenderPresent.
+void ios_buttons_draw(SDL_Renderer *renderer);
+
 #ifdef __cplusplus
 }
 #endif

@@ -22,6 +22,7 @@ targets:
       - path: scene.m
       - path: orientation.c
       - path: touch.cpp
+      - path: buttons.cpp
       - path: ../data
         type: folder
         buildPhase: resources

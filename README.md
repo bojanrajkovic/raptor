@@ -184,6 +184,16 @@ In a level, drag anywhere to move the ship by the distance that your finger move
 The ship follows at the same top speed as with a mouse or the keyboard.
 The guns fire while your finger is down.
 
+Three buttons show over a level:
+
+| Button | Where | What it does |
+| --- | --- | --- |
+| Two bars | Top right | Opens "Abort Mission ?". The game stops until you answer, so this is also how you pause. |
+| The selected special weapon | Bottom right | Selects the next special weapon. |
+| A bomb | Bottom left | Drops a megabomb. |
+
+The weapon button is faint while the ship has no special weapon, and the bomb button is faint while it has no megabomb.
+
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.
 There, the app asks iOS to lock the window's orientation while the window is in landscape.

@@ -471,6 +471,8 @@ void I_GetEvent(void)
             case SDL_FINGERUP:
             {
                 float x, y;
+                if (ios_buttons_touch(sdlevent.type, sdlevent.tfinger.fingerId, sdlevent.tfinger.x, sdlevent.tfinger.y))
+                    break;
                 FingerToGame(&sdlevent.tfinger, &x, &y);
                 ios_touch(sdlevent.type, sdlevent.tfinger.fingerId, x, y);
                 break;
@@ -521,6 +523,7 @@ void I_GetEvent(void)
 
 #ifdef __IPHONEOS__
     ios_touch_update();
+    ios_buttons_update();
 #endif //__IPHONEOS__
 
     if ((control == 2) && (!joy_ipt_MenuNew))
@@ -855,6 +858,10 @@ void I_FinishUpdate (void)
 
     SDL_SetRenderTarget(renderer, NULL);
     SDL_RenderCopy(renderer, texture_upscaled, NULL, NULL);
+
+#ifdef __IPHONEOS__
+    ios_buttons_draw(renderer);
+#endif //__IPHONEOS__
 
     // Draw!
 
