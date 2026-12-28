@@ -28,6 +28,9 @@
 // defines it.
 bool IPT_MouseGrab(void);
 
+// Passes a key event to the engine's keyboard code. kbdapi.cpp defines it.
+void I_HandleKeyboardEvent(SDL_Event *sdlevent);
+
 // The description of each kind of object, including the object's picture.
 // objects.cpp defines it.
 extern OBJ_LIB obj_lib[S_LAST_OBJECT];
@@ -71,12 +74,24 @@ struct Icon
 
 static Icon weapon_icon, bomb_icon, digit_icon;
 
-// Returns true while the player flies the ship with the finger. The buttons
-// are hidden during a recorded demo, which flies the ship without the player,
-// and while a controller steers, because the controller has its own buttons.
-static bool visible(void)
+// Returns true while the player flies the ship with the finger or, on tvOS,
+// with the Siri Remote. It returns false during a recorded demo, which flies
+// the ship without the player. It also returns false while a controller
+// steers, because the controller has its own buttons.
+static bool playing(void)
 {
 	return IPT_MouseGrab() && demo_mode != DEMO_PLAYBACK && control == I_MOUSE;
+}
+
+// Returns whether the buttons are on the screen. A television doesn't sense
+// touches, so the tvOS app never shows the buttons.
+static bool visible(void)
+{
+#ifdef __TVOS__
+	return false;
+#else
+	return playing();
+#endif
 }
 
 static void place_buttons(void)
@@ -90,8 +105,7 @@ static void place_buttons(void)
 	squares[BOMB].rect = { left, screen_h - margin - size, size, size };
 }
 
-// Presses or releases the Esc key through SDL's event queue, which is where
-// the engine reads the keyboard.
+// Passes a press or a release of the Esc key to the engine's keyboard code.
 static void send_esc(Uint32 type)
 {
 	SDL_Event event = {};
@@ -99,7 +113,7 @@ static void send_esc(Uint32 type)
 	event.key.state = type == SDL_KEYDOWN ? SDL_PRESSED : SDL_RELEASED;
 	event.key.keysym.scancode = SDL_SCANCODE_ESCAPE;
 	event.key.keysym.sym = SDLK_ESCAPE;
-	SDL_PushEvent(&event);
+	I_HandleKeyboardEvent(&event);
 }
 
 // Presses or releases the Esc key or mouse button that button `i` controls.
@@ -165,8 +179,108 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y)
 	return false;
 }
 
+#ifdef __TVOS__
+// For a swipe on the Siri Remote, SDL sends an arrow key's press and release
+// at the same instant. A menu in the engine reads every waiting event and
+// then checks each key's state, so it finds the key already released. This
+// list stores each release that arrives less than `shortest_press` ms after
+// its press, and ios_buttons_update passes the release to the engine once
+// the press is `shortest_press` ms old.
+static std::vector<SDL_Event> late_releases;
+
+// The SDL_GetTicks time of each key's last press.
+static Uint32 key_pressed[SDL_NUM_SCANCODES];
+
+// Returns the button that a key of the Siri Remote presses in a level, or -1
+// for any other key.
+static int remote_button(SDL_Scancode key)
+{
+	switch (key)
+	{
+	case SDL_SCANCODE_ESCAPE:  // the Menu button
+		return MENU;
+	case SDL_SCANCODE_PAUSE:   // the Play/Pause button
+		return WEAPON;
+	case SDL_SCANCODE_RETURN:  // a click on the touch surface
+		return BOMB;
+	default:
+		return -1;
+	}
+}
+
+bool ios_remote_key(const SDL_Event *event)
+{
+	const SDL_KeyboardEvent *key = &event->key;
+	const SDL_Scancode code = key->keysym.scancode;
+	const int i = remote_button(code);
+
+	if (key->type == SDL_KEYDOWN)
+	{
+		if (i >= 0 && playing())
+		{
+			if (!key->repeat)
+			{
+				squares[i].pressed = SDL_GetTicks();
+				touchmode = 1;
+				if (!squares[i].held)
+					hold(i, true);
+			}
+
+			return true;
+		}
+
+		if (!key->repeat)
+		{
+			// Pass the delayed release of this key's last press to the
+			// engine now, so that it comes before this press.
+			for (size_t j = 0; j < late_releases.size(); ++j)
+			{
+				if (late_releases[j].key.keysym.scancode == code)
+				{
+					I_HandleKeyboardEvent(&late_releases[j]);
+					late_releases.erase(late_releases.begin() + j);
+					break;
+				}
+			}
+
+			key_pressed[code] = SDL_GetTicks();
+		}
+
+		return false;
+	}
+
+	// ios_buttons_update releases the Esc key or mouse button that this
+	// button controls, so drop the key's release.
+	if (i >= 0 && squares[i].held)
+		return true;
+
+	if (!SDL_TICKS_PASSED(SDL_GetTicks(), key_pressed[code] + shortest_press))
+	{
+		late_releases.push_back(*event);
+		return true;
+	}
+
+	return false;
+}
+#endif
+
 void ios_buttons_update(void)
 {
+#ifdef __TVOS__
+	for (size_t i = 0; i < late_releases.size();)
+	{
+		if (SDL_TICKS_PASSED(SDL_GetTicks(), key_pressed[late_releases[i].key.keysym.scancode] + shortest_press))
+		{
+			I_HandleKeyboardEvent(&late_releases[i]);
+			late_releases.erase(late_releases.begin() + i);
+		}
+		else
+		{
+			++i;
+		}
+	}
+#endif
+
 	const Uint32 now = SDL_GetTicks();
 
 	for (int i = 0; i < BUTTONS; ++i)

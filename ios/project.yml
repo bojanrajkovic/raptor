@@ -5,10 +5,13 @@ options:
   bundleIdPrefix: com.coderinserepeat
   deploymentTarget:
     iOS: "18.0"
-targets:
-  Raptor:
+    tvOS: "18.0"
+# The Game template contains everything that the iOS and tvOS apps share. For
+# a list such as sources, XcodeGen appends the target's entries to the
+# template's entries.
+targetTemplates:
+  Game:
     type: application
-    platform: iOS
     # Generates a scheme in the project itself, because Xcode's tools list only
     # schemes that are stored in the project.
     scheme: {}
@@ -20,12 +23,10 @@ targets:
           - "mpucorea.cpp"   # macOS MIDI through a synthesizer that iOS lacks
           - "mpucorem.cpp"   # macOS MIDI to an external device
       - path: scene.m
-      - path: orientation.c
       - path: layout.c
       - path: touch.cpp
       - path: buttons.cpp
       - path: controller.cpp
-      - path: haptics.mm
       - path: interp.cpp
       - path: pause.cpp
       - path: replay.cpp
@@ -48,7 +49,6 @@ targets:
       - sdk: CoreBluetooth.framework
       - sdk: CoreGraphics.framework
       - sdk: CoreHaptics.framework
-      - sdk: CoreMotion.framework
       - sdk: Foundation.framework
       - sdk: GameController.framework
       - sdk: Metal.framework
@@ -65,12 +65,13 @@ targets:
         # The CMake build sets C++11 and C11.
         CLANG_CXX_LANGUAGE_STANDARD: gnu++11
         GCC_C_LANGUAGE_STANDARD: gnu11
+        # Both apps use the same identifier so that they share one App Store
+        # Connect record and one iCloud Drive folder.
         PRODUCT_BUNDLE_IDENTIFIER: com.coderinserepeat.raptor
         DEVELOPMENT_TEAM: FP2BC7CW97
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "0.8.2"
         CURRENT_PROJECT_VERSION: 1
-        TARGETED_DEVICE_FAMILY: "1,2"
     entitlements:
       path: Raptor.entitlements
       properties:
@@ -83,7 +84,6 @@ targets:
         com.apple.developer.ubiquity-container-identifiers:
           - iCloud.com.coderinserepeat.raptor
     info:
-      path: Info.plist
       properties:
         CFBundleDisplayName: Raptor
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -95,24 +95,39 @@ targets:
             NSUbiquitousContainerName: Raptor
             NSUbiquitousContainerSupportedFolderLevels: Any
         UILaunchScreen: {}
-        UIStatusBarHidden: true
-        # Lets an iPhone's display refresh at 120 Hz for the frames that the
-        # app draws between ticks.
-        CADisableMinimumFrameDurationOnPhone: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:
             UIWindowSceneSessionRoleApplication:
               - UISceneConfigurationName: Default
                 UISceneDelegateClassName: RaptorSceneDelegate
+        # These two entries declare the app a game, so that the system turns on
+        # Game Mode while the app is open. Game Mode reduces background
+        # activity and polls Bluetooth controllers more often.
+        LSApplicationCategoryType: public.app-category.action-games
+        GCSupportsGameMode: true
+targets:
+  Raptor:
+    templates: [Game]
+    platform: iOS
+    sources:
+      - path: orientation.c
+      - path: haptics.mm
+    dependencies:
+      - sdk: CoreMotion.framework
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Info.plist
+      properties:
+        UIStatusBarHidden: true
+        # Lets an iPhone's display refresh at 120 Hz for the frames that the
+        # app draws between ticks.
+        CADisableMinimumFrameDurationOnPhone: true
         # The UIApplication subclass in scene.m, which returns the scene's
         # interface orientation to SDL.
         NSPrincipalClass: RaptorApplication
-        # These two entries declare the app a game, so that iOS turns on Game
-        # Mode while the app is open. Game Mode reduces background activity
-        # and polls Bluetooth controllers more often.
-        LSApplicationCategoryType: public.app-category.action-games
-        GCSupportsGameMode: true
         # The game's screen is wider than it is tall, so the app stays in
         # landscape. On an iPad and on an iPhone Duo's inner display, iOS
         # rotates the window with the device regardless of this list, so
@@ -120,3 +135,12 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  RaptorTV:
+    templates: [Game]
+    platform: tvOS
+    settings:
+      base:
+        PRODUCT_NAME: Raptor
+        TARGETED_DEVICE_FAMILY: "3"
+    info:
+      path: Info-tvOS.plist

@@ -65,6 +65,19 @@ bool ios_buttons_touch(Uint32 type, SDL_FingerID id, float x, float y);
 // engine reads its events.
 void ios_buttons_update(void);
 
+#ifdef __TVOS__
+// Handles a key event, and returns whether it handled the event. When this
+// returns false, pass the event to the engine. In a level, three keys of the
+// Siri Remote press the buttons:
+//   - Menu presses MENU.
+//   - Play/Pause presses WEAPON.
+//   - A click on the touch surface presses BOMB.
+// When a key's release arrives less than 100 ms after the press, this
+// function delays the release, and ios_buttons_update passes it to the
+// engine 100 ms after the press.
+bool ios_remote_key(const SDL_Event *event);
+#endif
+
 // Draws the buttons while the player flies the ship. Call it after the
 // game's picture is drawn and before SDL_RenderPresent. `layout` is what
 // ios_place_picture returned for this frame.
@@ -119,8 +132,13 @@ typedef enum
 
 // Plays a haptic on the phone when `Haptic` is on in the settings file and
 // the finger steers the ship. Call it where the engine rumbles a
-// controller.
+// controller. The tvOS app defines ios_haptic as an empty function, because
+// an Apple TV has no haptic engine.
+#ifdef __TVOS__
+static inline void ios_haptic(IosHaptic strength) { (void)strength; }
+#else
 void ios_haptic(IosHaptic strength);
+#endif
 
 // Makes a game controller steer the ship in a level if `controller` is true,
 // and the finger otherwise. In a menu, the finger moves the pointer and a

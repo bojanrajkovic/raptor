@@ -12,8 +12,8 @@
 #include "input.h"
 
 // swdapi.cpp defines this flag. When it's set, a menu highlights the item
-// that the arrow keys move from. A controller's direction pad sends arrow
-// keys in a menu.
+// that the arrow keys move from. In a menu, a controller's direction pad and
+// the Siri Remote both send arrow keys.
 extern int usekb_flag;
 
 // A stick at rest reports small movements. The engine ignores movements up
@@ -23,7 +23,11 @@ static const int dead_zone = 8000;
 void ios_use_controller(bool controller)
 {
 	control = controller ? I_JOYSTICK : I_MOUSE;
+#ifdef __TVOS__
+	usekb_flag = true;
+#else
 	usekb_flag = controller;
+#endif
 }
 
 void ios_controller_event(const SDL_Event *event)

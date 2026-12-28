@@ -76,6 +76,18 @@ static void steer(float x, float y)
 
 void ios_touch(Uint32 type, SDL_FingerID id, float x, float y)
 {
+#ifdef __TVOS__
+	// On tvOS every finger event is a touch on the Siri Remote, and SDL
+	// reports each touch as starting at the center of the screen. In a level
+	// the touch steers the ship, and steering uses only the distance that
+	// the finger moves. A touch that starts outside a level would move the
+	// pointer to the center of the screen and click there, so ignore it. The
+	// menus still work, because SDL also sends the remote's swipes and
+	// clicks as key events.
+	if (type == SDL_FINGERDOWN && !IPT_MouseGrab())
+		return;
+#endif
+
 	switch (type)
 	{
 	case SDL_FINGERDOWN:

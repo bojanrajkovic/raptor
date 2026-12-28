@@ -11,7 +11,9 @@
 
 #include "ios.h"
 #include "layout.h"
+#if !TARGET_OS_TV
 #include "orientation.h"
+#endif
 
 #include "SDL_syswm.h"
 
@@ -19,6 +21,10 @@ static UIWindowScene *connectedScene;
 
 // The game's window, which ios_init_window records.
 static SDL_Window *sdlWindow;
+
+// An Apple TV's window never turns, so the tvOS app leaves out the code that
+// keeps the window in landscape.
+#if !TARGET_OS_TV
 
 // Whether the system turns this window with the device whatever orientations
 // Info.plist lists, as it does on iPad and on iPhone Duo's inner screen. Such
@@ -94,11 +100,14 @@ static void describe_window(UIWindowScene *scene)
 	update_orientation_lock(scene);
 }
 
+#endif // !TARGET_OS_TV
+
 @interface RaptorSceneDelegate : UIResponder <UIWindowSceneDelegate>
 @end
 
 @implementation RaptorSceneDelegate
 
+#if !TARGET_OS_TV
 // Updates the lock when the window's geometry changes, because
 // prefersInterfaceOrientationLocked depends on the window's orientation.
 - (void)windowScene:(UIWindowScene *)windowScene didUpdateEffectiveGeometry:(UIWindowSceneGeometry *)previousEffectiveGeometry API_AVAILABLE(ios(26.0))
@@ -126,16 +135,19 @@ static void describe_window(UIWindowScene *scene)
 
 	describe_window(windowScene);
 }
+#endif // !TARGET_OS_TV
 
 - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options
 {
 	connectedScene = (UIWindowScene *)scene;
 
+#if !TARGET_OS_TV
 	// prefersInterfaceOrientationLocked depends on how the device is held,
 	// so update the lock when the device's orientation changes.
 	[UIDevice.currentDevice beginGeneratingDeviceOrientationNotifications];
 	[NSNotificationCenter.defaultCenter addObserverForName:UIDeviceOrientationDidChangeNotification object:nil queue:NSOperationQueue.mainQueue
 	                                            usingBlock:^(NSNotification *notification) { update_orientation_lock(connectedScene); }];
+#endif
 }
 
 // UIKit sends these lifecycle calls to the scene delegate instead of the app
@@ -147,12 +159,16 @@ static void describe_window(UIWindowScene *scene)
 {
 	SDL_OnApplicationDidBecomeActive();
 
+#if !TARGET_OS_TV
 	// The system resets the lock preference when the app goes to the
 	// background, so set it again.
 	describe_window((UIWindowScene *)scene);
+#endif
 }
 
 @end
+
+#if !TARGET_OS_TV
 
 // SDL reads the interface orientation from UIApplication's
 // statusBarOrientation, which UIKit reports only for an app without scenes.
@@ -195,6 +211,8 @@ static void describe_window(UIWindowScene *scene)
 
 @end
 
+#endif // !TARGET_OS_TV
+
 // Counts the display's refreshes for ios_frame_due. `frame:` runs at each
 // refresh on the clock's own thread, because the game's thread runs its run
 // loop less often than the display refreshes.
@@ -231,7 +249,7 @@ static void start_frame_clock(void)
 
 	// The scene's display link follows the scene from one display to another.
 	CADisplayLink *link;
-	if (@available(iOS 27.0, *))
+	if (@available(iOS 27.0, tvOS 27.0, *))
 		link = [connectedScene displayLinkWithTarget:clock selector:@selector(frame:)];
 	else
 		link = [CADisplayLink displayLinkWithTarget:clock selector:@selector(frame:)];

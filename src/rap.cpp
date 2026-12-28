@@ -1328,6 +1328,16 @@ main(
     // are in the bundle's data folder.
     chdir("data");
 
+#ifdef __TVOS__
+    // With this hint set to 0, SDL reports the Siri Remote as a keyboard and
+    // a touch surface instead of a controller with three buttons. SDL sends
+    // a swipe as an arrow key and a button press as the Return, Escape, or
+    // Pause key, and the menus already handle those keys. It sends the
+    // remote's touches as finger events, which steer the ship as they do on
+    // a phone.
+    SDL_SetHint(SDL_HINT_TV_REMOTE_AS_JOYSTICK, "0");
+#endif //__TVOS__
+
     // ios/touch.cpp handles finger events in place of SDL's mouse events for
     // touches. Its opening comment explains why.
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
@@ -1526,6 +1536,11 @@ main(
         fflush(stdout);
         ptrflag = PTR_Init(P_MOUSE);
         usekb_flag = 0;
+#ifdef __TVOS__
+        // The Siri Remote sends arrow keys in a menu, so highlight the item
+        // that they move from.
+        usekb_flag = 1;
+#endif //__TVOS__
         break;
     }
     

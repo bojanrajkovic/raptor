@@ -256,6 +256,27 @@ The app keeps a level's buttons out of the strip that holds the cutout. On the o
 On an iPhone Duo, the app draws at the resolution of the screen that's on.
 It stores `SETUP.INI` and the save files in its `Library/Application Support/Raptor` folder.
 
+### tvOS
+The Xcode project from the iOS steps also builds an Apple TV app.
+Run the `RaptorTV` scheme.
+The app has the same bundle identifier as the iOS app, so both use the same iCloud Drive folder.
+
+The Siri Remote controls the app:
+
+| Siri Remote | In a level | In a menu |
+| --- | --- | --- |
+| Touch surface | Steers the ship as you drag. The guns fire while your finger is on the surface. | Moves between items as you swipe |
+| Click on the touch surface | Drops a megabomb | Selects |
+| Play/Pause | Selects the next special weapon | |
+| Menu | Opens "Abort Mission ?" | Goes back |
+
+A game controller works as it does in the iOS app.
+The three buttons over a level and the haptics are iOS only.
+
+tvOS can delete the files in any folder that an app writes to.
+The app stores `SETUP.INI` and the save files in its `Library/Caches/Raptor` folder, which tvOS can empty while the app isn't running.
+With iCloud Drive on, the app restores the pilots from their iCloud Drive copies at the next launch.
+
 ## License
 Raptor is licensed under the [GPLv2](https://github.com/skynettx/raptor/blob/master/LICENSE) or later.  
 Raptor for Android is licensed under the [GPLv3](https://github.com/skynettx/raptor/blob/master/pkg/android/license/LICENSE) to be compatible with Apache 2.0 licensed libraries.  

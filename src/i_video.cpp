@@ -452,6 +452,10 @@ void I_GetEvent(void)
                 // deliberate fall-though
 
             case SDL_KEYUP:
+#ifdef __TVOS__
+                if (ios_remote_key(&sdlevent))
+                    break;
+#endif //__TVOS__
 		        I_HandleKeyboardEvent(&sdlevent);
                 break;
             case SDL_CONTROLLERDEVICEADDED:
