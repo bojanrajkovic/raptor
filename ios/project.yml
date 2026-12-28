@@ -101,6 +101,13 @@ targetTemplates:
             UIWindowSceneSessionRoleApplication:
               - UISceneConfigurationName: Default
                 UISceneDelegateClassName: RaptorSceneDelegate
+        # Tells App Store Connect that the app doesn't use encryption that
+        # export rules cover. Without this key, App Store Connect asks an
+        # export compliance question about every uploaded build. The game's
+        # own code never opens a network connection, and it scrambles the data
+        # files and save files with a byte cipher whose keys are in the source
+        # code.
+        ITSAppUsesNonExemptEncryption: false
         # These two entries declare the app a game, so that the system turns on
         # Game Mode while the app is open. Game Mode reduces background
         # activity and polls Bluetooth controllers more often.
