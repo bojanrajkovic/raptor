@@ -5,6 +5,8 @@
 #ifndef INTERP_H
 #define INTERP_H
 
+#include "SDL.h"
+
 // Defines __IPHONEOS__ on iOS.
 #include "SDL_platform.h"
 
@@ -49,6 +51,12 @@ void interp_flame(bool up, int x, int y, int width, int frame);
 // frame. It returns false when the display isn't refreshing, and the caller
 // then shows the tick's frame.
 bool interp_show(int end_count);
+
+// Returns a texture that holds the tall frame, to draw in place of the
+// engine's picture, or NULL when the picture isn't an in-between frame.
+// `screen` holds the picture, and `upscaled` is the texture that the caller
+// draws the result into.
+SDL_Texture *interp_tall_texture(SDL_Renderer *renderer, const SDL_Surface *screen, SDL_Texture *upscaled);
 
 #define INTERP_KEY(object, ground) interp_key(object, ground)
 #define INTERP_SHIP_KEY(object) interp_ship_key(object)

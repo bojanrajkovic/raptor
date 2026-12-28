@@ -220,7 +220,7 @@ The game advances a level in steps called ticks, 23.3 of them a second, and draw
 The app shows a frame at every refresh of the display, up to 120 a second.
 For each frame, it draws the tick's sprites, shadows, and shots again, each part of the way from where the tick before drew it to where this tick drew it.
 It draws the ship ahead of the tick, toward where your finger will put it next, so that the ship keeps up with your finger.
-The background still scrolls one pixel a tick.
+The background, the objects on the ground, and the shadows scroll in steps smaller than a game pixel.
 
 A level stops while the app is out of the foreground.
 When the app returns, the level counts down from 3 before it goes on, which gives you time to put a finger down.

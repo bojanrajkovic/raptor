@@ -28,6 +28,7 @@ targetTemplates:
       - path: buttons.cpp
       - path: controller.cpp
       - path: interp.cpp
+      - path: compose.c
       - path: pause.cpp
       - path: replay.cpp
       - path: replayfile.c

@@ -42,6 +42,7 @@
 
 #ifdef __IPHONEOS__
 #include "ios.h"
+#include "interp.h"
 #endif //__IPHONEOS__
 
 // These are (1) the window (or the full screen) that our game is rendered to
@@ -863,7 +864,12 @@ void I_FinishUpdate (void)
     // using "nearest" integer scaling.
 
     SDL_SetRenderTarget(renderer, texture_upscaled);
-    SDL_RenderCopy(renderer, texture, NULL, NULL);
+    SDL_Texture *picture = texture;
+#ifdef __IPHONEOS__
+    if (SDL_Texture *tall = interp_tall_texture(renderer, screenbuffer, texture_upscaled))
+        picture = tall;
+#endif //__IPHONEOS__
+    SDL_RenderCopy(renderer, picture, NULL, NULL);
 
     // Finally, render this upscaled texture to screen using linear scaling.
 

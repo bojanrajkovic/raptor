@@ -14,8 +14,11 @@
 // pointer will put it next tick.
 //
 // Each frame repeats every call at a whole game pixel. The background scrolls
-// only one pixel a tick, so each frame draws the background, and anything
-// that moves with it, where the tick drew them.
+// only one pixel a tick, and at that rate the ground seems to shimmer. So the
+// app displays a tall frame, which has more rows than the engine's frame. In
+// the tall frame, the background, the objects on the ground, and the shadows
+// move by fractions of a game pixel. compose.h describes how compose_frame
+// builds it.
 
 #include "interp.h"
 
@@ -24,6 +27,7 @@
 #include <string.h>
 #include <vector>
 
+#include "compose.h"
 #include "ios.h"
 
 #include "demo.h"
@@ -46,8 +50,8 @@ struct Op
 {
 	Kind kind;
 
-	// The object that the call draws, whether that object moves with the
-	// background, and how many calls drew the object before this one. A call
+	// The object that the call draws, whether the call draws something that
+	// moves with the background (a ground object or a shadow), and how many calls drew the object before this one. A call
 	// pairs with the call that had the same object, kind, and count in the
 	// tick before.
 	const void *key;
@@ -85,6 +89,13 @@ static const size_t screen_size = SCREENWIDTH * SCREENHEIGHT;
 // engine drew for this tick.
 static char background[screen_size], frame[screen_size];
 
+// The in-between frame with only the things that move with the background
+// drawn, and how far into the tick that frame is. `tall_due` is true while
+// TILE_DisplayScreen shows an in-between frame.
+static char ground[screen_size];
+static float tall_time;
+static bool tall_due = false;
+
 // A pixel that the engine drew without a recorded call. `draw` copies these
 // pixels into each in-between frame, so that repeating every call where the
 // tick drew it reproduces the engine's frame exactly.
@@ -107,7 +118,7 @@ static const double tick_time = 3.0 / 70;
 
 static void record(Kind kind, char *pic, int x, int y, int a, int b, int c)
 {
-	const Op op = { kind, key, key_ground, key != NULL ? key_count++ : 0, key_ship, pic, x, y, a, b, c, 0, 0 };
+	const Op op = { kind, key, key_ground || kind == OP_SHADOW, key != NULL ? key_count++ : 0, key_ship, pic, x, y, a, b, c, 0, 0 };
 
 	ops.push_back(op);
 }
@@ -175,8 +186,10 @@ static bool next_step(int *dx, int *dy)
 
 // Draws the frame for the time `t`, which runs from 0 when the tick began to
 // 1 when the next tick begins. When `ahead` is true, it draws the ship ahead
-// of the tick, as this file's opening comment describes.
-static void draw(float t, bool ahead)
+// of the tick, as this file's opening comment describes. When `ground_only`
+// is true, it makes only the calls that draw things that move with the
+// background.
+static void draw(float t, bool ahead, bool ground_only)
 {
 	memcpy(displaybuffer, background, screen_size);
 
@@ -190,12 +203,16 @@ static void draw(float t, bool ahead)
 	for (size_t i = 0; i < ops.size(); ++i)
 	{
 		const Op &op = ops[i];
+		if (ground_only && !op.ground)
+			continue;
 
 		int x, y;
 		if (ahead && op.ship)
 		{
 			x = (int)lroundf(step_x * t);
-			y = (int)lroundf(step_y * t);
+			// compose_frame shifts the ship's shadow up by 1 - t pixels with
+			// the rest of the ground, so move the shadow down by 1 - t here.
+			y = (int)lroundf(step_y * t + (op.ground && scroll_flag ? 1 - t : 0));
 		}
 		else
 		{
@@ -253,8 +270,8 @@ void interp_end(void)
 	interp_recording = false;
 
 	// A ground object moves down a pixel with the background on each tick
-	// that the background scrolls. In-between frames draw the background
-	// where the tick drew it, so subtract that pixel from how far the object
+	// that the background scrolls. compose_frame already moves the object by
+	// this pixel, so subtract the pixel from the distance that the object
 	// moved.
 	const int scroll = scroll_flag ? 1 : 0;
 
@@ -288,7 +305,7 @@ void interp_end(void)
 	memcpy(frame, displaybuffer, screen_size);
 
 	fixes.clear();
-	draw(1, false);
+	draw(1, false, false);
 
 	for (size_t i = 0; i < screen_size; ++i)
 	{
@@ -315,8 +332,14 @@ bool interp_show(int end_count)
 		if (!ios_frame_due(&shown_at))
 			continue;
 
-		draw((float)SDL_clamp((shown_at - start) / tick_time, 0.0, 1.0), true);
+		tall_time = (float)SDL_clamp((shown_at - start) / tick_time, 0.0, 1.0);
+		draw(tall_time, true, true);
+		memcpy(ground, displaybuffer, screen_size);
+		draw(tall_time, true, false);
+
+		tall_due = true;
 		TILE_DisplayScreen();
+		tall_due = false;
 
 		shown = true;
 	}
@@ -327,4 +350,52 @@ bool interp_show(int end_count)
 	memcpy(displaybuffer, frame, screen_size);
 
 	return shown;
+}
+
+SDL_Texture *interp_tall_texture(SDL_Renderer *renderer, const SDL_Surface *screen, SDL_Texture *upscaled)
+{
+	static SDL_Texture *texture = NULL;
+	static int texture_n = 0;
+
+	if (!tall_due)
+		return NULL;
+
+	// Give the tall frame as many rows as the upscaled texture that
+	// I_FinishUpdate draws it into, so that all rows have the same height on
+	// that texture.
+	int height;
+	if (SDL_QueryTexture(upscaled, NULL, NULL, NULL, &height) != 0)
+		return NULL;
+
+	const int n = height / SCREENHEIGHT;
+	if (n != texture_n)
+	{
+		SDL_DestroyTexture(texture);
+		texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SCREENWIDTH, SCREENHEIGHT * n);
+		texture_n = texture != NULL ? n : 0;
+		if (texture != NULL)
+			SDL_SetTextureScaleMode(texture, SDL_ScaleModeNearest);
+	}
+
+	void *pixels;
+	int pitch;
+	if (texture == NULL || SDL_LockTexture(texture, NULL, &pixels, &pitch) != 0)
+	{
+		SDL_Log("interp_tall_texture: %s", SDL_GetError());
+		return NULL;
+	}
+
+	Uint32 colors[256];
+	for (int i = 0; i < 256; ++i)
+	{
+		const SDL_Color c = screen->format->palette->colors[i];
+		colors[i] = 0xff000000u | (Uint32)c.r << 16 | (Uint32)c.g << 8 | c.b;
+	}
+
+	const int shift = scroll_flag ? (int)lroundf((1 - tall_time) * n) : 0;
+	compose_frame((uint32_t *)pixels, pitch / 4, (const uint8_t *)screen->pixels, (const uint8_t *)ground,
+	              SCREENWIDTH, SCREENHEIGHT, MAP_LEFT, 288, n, shift, colors);
+
+	SDL_UnlockTexture(texture);
+	return texture;
 }
