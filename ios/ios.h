@@ -30,14 +30,9 @@ typedef struct
 // It sets the renderer's scale to the scale of the screen that's on, so
 // that the app draws at that screen's resolution after iPhone Duo folds or
 // unfolds. It also moves the picture off center where the picture would
-// otherwise lie under a camera cutout. layout.h describes where it goes.
+// otherwise lie under a camera cutout, and it shrinks the picture to fit
+// above the screen keyboard. layout.h describes both.
 IosLayout ios_place_picture(SDL_Window *window);
-
-// Shows the screen keyboard. `bottom` is the lower edge of the text being
-// typed, as a fraction of the window's height. SDL moves the picture up far
-// enough to keep that edge above the keyboard. SDL_StopTextInput hides the
-// keyboard.
-void ios_show_keyboard(float bottom);
 
 // Moves the pointer to a finger's position, and presses the mouse button when
 // that finger lifts. `type` is SDL_FINGERDOWN, SDL_FINGERMOTION, or

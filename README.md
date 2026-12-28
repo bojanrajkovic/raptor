@@ -181,6 +181,7 @@ To hear the AdLib emulator instead, set `CardType=5` under `[Music]` in `SETUP.I
 In the menus, the hangar, and the shop, the pointer follows your finger and clicks when the finger lifts.
 The hangar shows the name of the room under the pointer, so you can slide from room to room and lift to enter the room you want.
 The screen keyboard appears when you enter a new pilot's name and callsign.
+While the keyboard is showing, the picture shrinks to fit above it, so you can see and tap the whole pilot form.
 
 In a level, drag anywhere to move the ship by the distance that your finger moves.
 The ship follows at the same top speed as with a mouse or the keyboard.

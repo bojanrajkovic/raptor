@@ -768,9 +768,7 @@ WIN_Register(
 #endif //__ANDROID__
 
 #ifdef __IPHONEOS__
-    // The lower of the form's two text fields ends at row 160 of the picture's
-    // 200 rows.
-    ios_show_keyboard(160.0f / SCREENHEIGHT);
+    SDL_StartTextInput();
 #endif //__IPHONEOS__
 
     while (1)
@@ -938,10 +936,14 @@ reg_exit:
     
     diff = 1;
 
-#if defined(__ANDROID__) || defined(__IPHONEOS__)
+#ifdef __ANDROID__
     if ((control == 1) || (control == 2 && !joy_ipt_MenuNew))
         SDL_StopTextInput();
-#endif //__ANDROID__ || __IPHONEOS__
+#endif //__ANDROID__
+
+#ifdef __IPHONEOS__
+    SDL_StopTextInput();
+#endif //__IPHONEOS__
 
     if (rval)
     {

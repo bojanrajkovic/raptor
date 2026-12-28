@@ -19,8 +19,11 @@
 
 static UIWindowScene *connectedScene;
 
-// The game's window, which ios_init_window records.
-static SDL_Window *sdlWindow;
+// The screen keyboard's frame, in the screen's coordinates. While the keyboard
+// is moving, this is its final frame. The frame is below the screen while the
+// keyboard is hidden. The tvOS app leaves the frame empty, because tvOS draws
+// its own keyboard over the whole screen.
+static CGRect keyboardFrame;
 
 // An Apple TV's window never turns, so the tvOS app leaves out the code that
 // keeps the window in landscape.
@@ -264,6 +267,12 @@ static void start_frame_clock(void)
 
 void ios_init_window(SDL_Window *window)
 {
+#if !TARGET_OS_TV
+	[NSNotificationCenter.defaultCenter addObserverForName:UIKeyboardWillChangeFrameNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
+		keyboardFrame = [note.userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
+	}];
+#endif
+
 	SDL_SysWMinfo info;
 	SDL_VERSION(&info.version);
 	if (!SDL_GetWindowWMInfo(window, &info))
@@ -277,7 +286,6 @@ void ios_init_window(SDL_Window *window)
 		[[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
 
 	info.info.uikit.window.windowScene = connectedScene;
-	sdlWindow = window;
 
 	start_frame_clock();
 }
@@ -327,6 +335,13 @@ IosLayout ios_place_picture(SDL_Window *window)
 		SDL_RenderSetLogicalSize(renderer, logical_w, logical_h);
 	}
 
+	// SDL calculates the picture's full size only when the window's size
+	// changes. So when the previous call shrank the picture for the screen
+	// keyboard, have SDL calculate the full size again.
+	static bool shrunk = false;
+	if (shrunk)
+		SDL_RenderSetLogicalSize(renderer, logical_w, logical_h);
+
 	int screen_w, screen_h;
 	float scale_x, scale_y;
 	SDL_GetRendererOutputSize(renderer, &screen_w, &screen_h);
@@ -336,6 +351,22 @@ IosLayout ios_place_picture(SDL_Window *window)
 	layout.left_inset = uiWindow.safeAreaInsets.left * pixels_in_point;
 	layout.right_inset = uiWindow.safeAreaInsets.right * pixels_in_point;
 
+	// Shrink the picture to fit above the screen keyboard, so that the player
+	// can see the whole pilot form and tap its buttons. SDL uses the
+	// renderer's scale and viewport to convert a finger's position, so a
+	// finger on the smaller picture still maps to the game pixel under that
+	// finger.
+	const CGRect covered = CGRectIntersection(uiWindow.bounds, [uiWindow convertRect:keyboardFrame fromCoordinateSpace:uiWindow.screen.coordinateSpace]);
+	const float keyboard = covered.size.height * pixels_in_point;
+	const float shrink = layout_keyboard_shrink(screen_h, logical_h * scale_y, keyboard);
+	shrunk = shrink < 1;
+	if (shrunk)
+	{
+		scale_x *= shrink;
+		scale_y *= shrink;
+		SDL_RenderSetScale(renderer, scale_x, scale_y);
+	}
+
 	// The renderer's viewport is the picture's place on the screen, in whole
 	// game pixels. SDL centers it. Calculate the viewport for each frame.
 	// SDL rounds the viewport that it reports, so reading the viewport and
@@ -344,7 +375,7 @@ IosLayout ios_place_picture(SDL_Window *window)
 	const float x = layout_picture_x(screen_w, picture_w, layout.left_inset, layout.right_inset);
 	const SDL_Rect viewport = {
 		(int)(x / scale_x),
-		(int)((screen_h - picture_h) / 2 / scale_y),
+		(int)((screen_h - keyboard - picture_h) / 2 / scale_y),
 		logical_w,
 		logical_h,
 	};
@@ -352,16 +383,4 @@ IosLayout ios_place_picture(SDL_Window *window)
 
 	layout.picture = (SDL_FRect){ viewport.x * scale_x, viewport.y * scale_y, picture_w, picture_h };
 	return layout;
-}
-
-void ios_show_keyboard(float bottom)
-{
-	int width, height;
-	SDL_GetWindowSize(sdlWindow, &width, &height);
-
-	// SDL moves its view up so that this rectangle's lower edge stays above
-	// the keyboard.
-	const SDL_Rect typed = { 0, 0, width, (int)(bottom * height) };
-	SDL_SetTextInputRect(&typed);
-	SDL_StartTextInput();
 }
