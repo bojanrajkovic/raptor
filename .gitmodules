@@ -1,3 +1,6 @@
 [submodule "ios/SDL"]
 	path = ios/SDL
 	url = https://github.com/libsdl-org/SDL.git
+[submodule "ios/GeneralUser-GS"]
+	path = ios/GeneralUser-GS
+	url = https://github.com/mrbumpy409/GeneralUser-GS.git

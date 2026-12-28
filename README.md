@@ -162,7 +162,7 @@ The iOS app builds with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeG
 Xcode copies the game's GLB files into the app, so import them before you build.
 In the root of the repository type:
 ```
-git submodule update --init ios/SDL
+git submodule update --init ios/SDL ios/GeneralUser-GS
 ios/build-sdl.sh
 ios/import-data.sh /path/to/the/folder/with/your/GLB/files
 cd ios
@@ -173,7 +173,10 @@ xcodegen
 Then open `ios/Raptor.xcodeproj` in Xcode and run the `Raptor` scheme.
 To run the app on a device, first set `DEVELOPMENT_TEAM` in `ios/project.yml` to your own team and run `xcodegen` again.
 
-The app stays in landscape and plays its music through the AdLib emulator.
+The app plays its music as General MIDI through the [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) soundfont, which Xcode copies into the app.
+To hear the AdLib emulator instead, set `CardType=5` under `[Music]` in `SETUP.INI`.
+
+The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.
 There, the app asks iOS to lock the window's orientation while the window is in landscape.
 It releases the lock only while the device is held in the opposite landscape orientation, so that iOS can turn the window over.
@@ -182,7 +185,8 @@ It stores `SETUP.INI` and the save files in its `Library/Application Support/Rap
 
 ## License
 Raptor is licensed under the [GPLv2](https://github.com/skynettx/raptor/blob/master/LICENSE) or later.  
-Raptor for Android is licensed under the [GPLv3](https://github.com/skynettx/raptor/blob/master/pkg/android/license/LICENSE) to be compatible with Apache 2.0 licensed libraries.
+Raptor for Android is licensed under the [GPLv3](https://github.com/skynettx/raptor/blob/master/pkg/android/license/LICENSE) to be compatible with Apache 2.0 licensed libraries.  
+The iOS app includes the GeneralUser GS soundfont by S. Christian Collins, under the license in `ios/GeneralUser-GS/documentation/LICENSE.txt`.
 
 ## FAQ
 1. No audio under Linux:  

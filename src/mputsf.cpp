@@ -9,6 +9,9 @@
 
 #include "musapi.h"
 #include "prefapi.h"
+#ifdef __IPHONEOS__
+#include "fx.h"
+#endif //__IPHONEOS__
 
 static tsf* g_TinySoundFont;
 
@@ -60,8 +63,16 @@ TSF_Init(
     }
     
     // Set the SoundFont rendering output mode
+#ifdef __IPHONEOS__
+    // SDL opens only one audio output device on iOS, and the sound effects
+    // already use it. TSF_Mix adds the music to the effects' stream instead,
+    // so TinySoundFont renders at that stream's sample rate.
+    tsf_set_output(g_TinySoundFont, TSF_STEREO_INTERLEAVED, fx_freq, 0.0f);
+    return 1;
+#endif //__IPHONEOS__
+
     tsf_set_output(g_TinySoundFont, TSF_STEREO_INTERLEAVED, OutputAudioSpec.freq, 0.0f);
-    
+
 
     // Request the desired audio output format
     if (SDL_OpenAudio(&OutputAudioSpec, NULL) < 0)
@@ -215,10 +226,28 @@ ControllerEvent(
     SDL_PauseAudio(0);
 }
 
+#ifdef __IPHONEOS__
+/***************************************************************************
+TSF_Mix() - Adds the music to the sound effects' stream
+ ***************************************************************************/
+static void
+TSF_Mix(
+    int16_t* stream,
+    int len
+)
+{
+    tsf_render_short(g_TinySoundFont, stream, len, 1);
+}
+#endif //__IPHONEOS__
+
 musdevice_t mus_device_tsf = {
     TSF_Init,
     TSF_DeInit,
+#ifdef __IPHONEOS__
+    TSF_Mix,
+#else
     NULL,
+#endif //__IPHONEOS__
 
     KeyOffEvent,
     KeyOnEvent,

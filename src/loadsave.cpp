@@ -1055,11 +1055,17 @@ RAP_WriteDefaultSetup(
     INI_PutPreferenceLong("Setup", "core_midi_port", 0);           
     INI_PutPreferenceLong("Setup", "alsa_output_client", 128);           
     INI_PutPreferenceLong("Setup", "alsa_output_port", 0);               
+#if __IPHONEOS__
+    // The app's current folder is the bundle's data folder, and the soundfont
+    // is in the bundle, one level up.
+    INI_PutPreference("Setup", "SoundFont", "../GeneralUser-GS.sf2");
+#else
     INI_PutPreference("Setup", "SoundFont", "SoundFont.sf2");
+#endif //__IPHONEOS__
     INI_PutPreferenceLong("Setup", "setup_menu", 1);
     INI_PutPreferenceLong("Music", "Volume", 85);
 
-#if _WIN32 || (__APPLE__ && !__IPHONEOS__)
+#if _WIN32 || __APPLE__
     INI_PutPreferenceLong("Music", "CardType", 8);
     INI_PutPreferenceLong("Music", "MidiPort", 330);
 #else

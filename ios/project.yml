@@ -24,6 +24,9 @@ targets:
       - path: ../data
         type: folder
         buildPhase: resources
+      # The General MIDI soundfont that the music plays through.
+      - path: GeneralUser-GS/GeneralUser-GS.sf2
+        buildPhase: resources
     dependencies:
       - framework: build/SDL2.xcframework
         embed: false
