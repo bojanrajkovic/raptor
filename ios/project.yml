@@ -28,6 +28,8 @@ targets:
       - path: haptics.mm
       - path: interp.cpp
       - path: pause.cpp
+      - path: replay.cpp
+      - path: replayfile.c
       - path: resume.cpp
       - path: ../data
         type: folder

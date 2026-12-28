@@ -120,6 +120,41 @@ void ios_use_controller(bool controller);
 // stick or trigger movement.
 void ios_controller_event(const SDL_Event *event);
 
+// Reads the recording of the level that was in progress when the app last
+// left the foreground, if that level is the loaded pilot's next level. Call
+// it after loading the pilot.
+void ios_replay_load(void);
+
+// Returns whether ios_replay_load read a recording whose level hasn't
+// started yet. When it returns true, start the pilot's next level instead
+// of opening the hangar.
+bool ios_replay_pending(void);
+
+// Starts recording a level, or starts playing back the recording that
+// ios_replay_load read. Call it when a level starts from the hangar.
+void ios_replay_begin(void);
+
+// Stops recording and deletes the recording and its file. Call it when the
+// player is back in the hangar.
+void ios_replay_end(void);
+
+// Returns whether the app is recording the level. It also returns true while
+// the app plays a recording back.
+bool ios_replay_recording(void);
+
+// Returns whether the app is playing a recording back. During playback the
+// level runs without sound or haptics and doesn't wait between ticks.
+bool ios_replay_restoring(void);
+
+// Records the player's input for this tick, or replaces it with the
+// recording's input during playback. Call it once a tick, after the engine
+// reads the input and before the engine uses the input.
+void ios_replay_tick(void);
+
+// Writes the recording to its file. Call it when the app leaves the
+// foreground in a level.
+void ios_replay_save(void);
+
 // Returns whether a game was in progress when the app last left the
 // foreground, which means that ios_resume has a pilot to load.
 bool ios_resume_pending(void);
@@ -131,12 +166,14 @@ bool ios_resume(void);
 
 // Saves the pilot for ios_resume if a game is in progress outside a level.
 // If no game is in progress, it clears the setting that marks a saved pilot,
-// so the next launch starts at the main menu. In a level, it leaves the
-// pilot that ios_level_starting saved unchanged.
+// so the next launch starts at the main menu. In a level, it writes the
+// level's recording and leaves unchanged the pilot that ios_level_starting
+// saved.
 void ios_save_resume(void);
 
 // Tell the app when the player enters the hangar and when a level is about
-// to start. ios_level_starting saves the pilot for ios_resume.
+// to start. ios_level_starting saves the pilot for ios_resume and starts the
+// level's recording, and ios_hangar_entered deletes the recording.
 void ios_hangar_entered(void);
 void ios_level_starting(void);
 

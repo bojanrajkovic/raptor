@@ -1,12 +1,14 @@
-// Returns the player to the hangar when the app starts again after iOS ended
+// Returns the player to the game when the app starts again after iOS ended
 // it during a game.
 //
 // The engine writes a pilot's file only when the player chooses Save Pilot.
 // This code writes the pilot to a second file, RESUME.FIL, in the same
 // format, and records the pilot's slot in SETUP.INI. It writes both when the
 // app leaves the foreground outside a level, and when a level starts. During
-// a level it leaves both unchanged, so the next launch opens the hangar with
-// the pilot as it was before the level.
+// a level it leaves both unchanged, so the next launch loads the pilot as it
+// was before the level. replay.cpp then returns the player to the level. If
+// replay.cpp can't read a recording of that level, the launch opens the
+// hangar.
 
 #include "ios.h"
 
@@ -49,6 +51,9 @@ bool ios_resume(void)
 	const int loaded = RAP_LoadPlayer();
 	resumeflag = 0;
 
+	if (loaded)
+		ios_replay_load();
+
 	return loaded;
 }
 
@@ -58,15 +63,19 @@ void ios_save_resume(void)
 		INI_PutPreferenceLong(section, option, 0);
 	else if (!in_level)
 		save();
+	else
+		ios_replay_save();
 }
 
 void ios_hangar_entered(void)
 {
 	in_level = false;
+	ios_replay_end();
 }
 
 void ios_level_starting(void)
 {
 	save();
 	in_level = true;
+	ios_replay_begin();
 }

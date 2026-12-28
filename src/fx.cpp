@@ -14,6 +14,9 @@
 #include "gssapi.h"
 #include "fileids.h"
 #include "entypes.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 int music_volume;
 int dig_flag;
@@ -817,6 +820,27 @@ SFX_StopPatch(
 }
 
 /***************************************************************************
+SND_Rand () - Returns a random number for a patch's pitch
+ ***************************************************************************/
+static int
+SND_Rand(
+    void
+)
+{
+#ifdef __IPHONEOS__
+    // Whether a patch plays depends on which patches are still playing, so
+    // it depends on real time. The game's generator must return the same
+    // numbers during playback as it did while the app recorded the level.
+    // So while the app records a level, this function returns a number from
+    // the C library's generator instead.
+    if (ios_replay_recording())
+        return rand();
+#endif //__IPHONEOS__
+
+    return wrand();
+}
+
+/***************************************************************************
 SND_Patch () - Test patch to see if it will be played by SND_Play
  ***************************************************************************/
 void 
@@ -832,6 +856,13 @@ SND_Patch(
     
     if (fx_volume < 1)
         return;
+    
+#ifdef __IPHONEOS__
+    // Skip the patch during the playback of a recording, which runs the
+    // level at many times its normal speed.
+    if (ios_replay_restoring())
+        return;
+#endif //__IPHONEOS__
     
     rnd = 0;
     numsnds = 0;
@@ -856,7 +887,7 @@ SND_Patch(
         {
             if (curfld->rpflag)
             {
-                rnd = wrand() % 40;
+                rnd = SND_Rand() % 40;
                 rnd -= 20;
             }
             
@@ -888,6 +919,13 @@ SND_3DPatch(
     
     if (fx_volume < 1)
         return;
+    
+#ifdef __IPHONEOS__
+    // Skip the patch during the playback of a recording, which runs the
+    // level at many times its normal speed.
+    if (ios_replay_restoring())
+        return;
+#endif //__IPHONEOS__
 
     rnd = 0;
     numsnds = 0;
@@ -939,7 +977,7 @@ SND_3DPatch(
         {
             if (curfld->rpflag)
             {
-                rnd = wrand() % 40;
+                rnd = SND_Rand() % 40;
                 rnd -= 20;
             }
             

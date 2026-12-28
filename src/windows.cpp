@@ -1698,6 +1698,13 @@ WIN_MainLoop(
     
     while (1)
     {
+        #ifdef __IPHONEOS__
+        // If iOS ended the app in a level, start that level again and skip
+        // the hangar.
+        if (ios_replay_pending())
+            goto start_level;
+        #endif //__IPHONEOS__
+
         if (demo_flag != DEMO_RECORD)
         {
             #ifdef __IPHONEOS__
@@ -1727,6 +1734,10 @@ WIN_MainLoop(
         if (!WIN_ShipComp())
             continue;
         
+        #ifdef __IPHONEOS__
+        start_level:
+        #endif //__IPHONEOS__
+
         if (demo_flag == DEMO_RECORD)
             DEMO_MakePlayer(cur_game);
         

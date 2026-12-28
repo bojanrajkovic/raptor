@@ -945,6 +945,10 @@ Do_Game(
         
         if (DEMO_Think())
             break;
+
+#ifdef __IPHONEOS__
+        ios_replay_tick();
+#endif //__IPHONEOS__
         
         if (demo_mode == DEMO_PLAYBACK)
         {
@@ -1130,13 +1134,18 @@ Do_Game(
 #ifdef __IPHONEOS__
         // Show a frame at each display refresh until this tick ends, in
         // place of the one frame that the tick drew. During a megabomb's
-        // fade and shake, show only the tick's frame.
+        // fade and shake, show only the tick's frame. During the playback of
+        // a recording, ios_replay_tick shows the frames.
         interp_end();
-        const bool shown = !fadeflag && interp_show(local_cnt + 3);
+        const bool shown = ios_replay_restoring() || (!fadeflag && interp_show(local_cnt + 3));
 #else
         const bool shown = false;
 #endif //__IPHONEOS__
 
+#ifdef __IPHONEOS__
+        // The playback of a recording doesn't wait for the tick to end.
+        if (!ios_replay_restoring())
+#endif //__IPHONEOS__
         while (GFX_GetFrameCount() - local_cnt < 3)
         {
         }

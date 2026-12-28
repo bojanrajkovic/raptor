@@ -11,8 +11,9 @@
 void ios_haptic(IosHaptic strength)
 {
 	// Skip the haptic while a controller steers the ship, because the
-	// controller rumbles instead, and while a recorded demo flies it.
-	if (!haptic || control == I_JOYSTICK || demo_mode == DEMO_PLAYBACK)
+	// controller rumbles instead, and while a recorded demo or the recording
+	// of an interrupted level flies it.
+	if (!haptic || control == I_JOYSTICK || demo_mode == DEMO_PLAYBACK || ios_replay_restoring())
 		return;
 
 	static UIImpactFeedbackGenerator *generators[3];

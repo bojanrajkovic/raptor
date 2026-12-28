@@ -10,6 +10,9 @@
 #include "input.h"
 #include "i_video.h"
 #include "joyapi.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 #define MAX_ADDX 10
 #define MAX_ADDY 8
@@ -414,6 +417,12 @@ IPT_MovePlayer(
     if (demo_mode == DEMO_PLAYBACK)
         return;
     
+#ifdef __IPHONEOS__
+    // The recording of an interrupted level moves the ship.
+    if (ios_replay_restoring())
+        return;
+#endif //__IPHONEOS__
+
     if (!control_pause)
     {
         switch (control)

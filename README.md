@@ -221,8 +221,12 @@ When the app returns, the level counts down from 3 before it goes on, which give
 It counts down the same way after you answer NO to "Abort Mission ?".
 
 If iOS ends the app during a game, the next launch skips the intro and the main menu and opens the hangar, with the pilot as it was when the app left the foreground.
-If the app was in a level, the pilot is as it was when that level started.
-The app stores this pilot in `RESUME.FIL`, a separate file from the ones that Save Pilot writes.
+If the app was in a level, the next launch starts that level again.
+The app plays the level forward at high speed from its record of what you did, up to the moment the app left the foreground, and then counts down from 3.
+The app stores the pilot in `RESUME.FIL`, which is separate from the files that Save Pilot writes.
+It stores the record of the level in `LEVEL.RPL`.
+`ios/replayfile_test.c` tests how the app reads `LEVEL.RPL`.
+The command to build and run it is in the comment at the top of the file.
 
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.

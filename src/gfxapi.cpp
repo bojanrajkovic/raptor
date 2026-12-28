@@ -6,6 +6,9 @@
 #include "i_video.h"
 #include "entypes.h"
 #include "interp.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 char *displaybuffer;
 char *displayscreen;
@@ -114,10 +117,11 @@ GFX_GetFrameCount(
     // The game waits for a frame by calling this function in a loop until the
     // count changes. Without a sleep, that loop uses a whole CPU core, so
     // this function sleeps when the count is the same as on the previous
-    // call.
+    // call. During the playback of a recording, the game calls this function
+    // once a tick and the function skips the sleep.
     static int last = -1;
 
-    if (framecount == last)
+    if (framecount == last && !ios_replay_restoring())
         SDL_Delay(1);
 
     last = framecount;
