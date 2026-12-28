@@ -6,3 +6,8 @@ Makefile
 build
 .vscode
 **/.DS_Store
+
+# iOS app: imported game data and generated project files
+/data/
+/ios/Raptor.xcodeproj/
+/ios/Info.plist

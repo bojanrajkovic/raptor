@@ -40,6 +40,10 @@
 #include "joyapi.h"
 #include "rapver.h"
 
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
+
 // These are (1) the window (or the full screen) that our game is rendered to
 // and (2) the renderer that scales the texture (see below) into this window.
 
@@ -1257,6 +1261,10 @@ static void SetVideoMode(void)
             EXIT_Error("Error creating window for video startup: %s",
             SDL_GetError());
         }
+
+#ifdef __IPHONEOS__
+        ios_init_window(screen);
+#endif //__IPHONEOS__
 
         pixel_format = SDL_GetWindowPixelFormat(screen);
 

@@ -438,7 +438,7 @@ MUS_Init(
             #elif __linux__ && !__ANDROID__
             music_device = &mus_device_alsa;
 
-            #elif __APPLE__
+            #elif __APPLE__ && !__IPHONEOS__
             if (core_dls_synth)
                 music_device = &mus_device_corea;
             else

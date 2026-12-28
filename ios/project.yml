@@ -1,0 +1,83 @@
+# XcodeGen spec. Run ./build-sdl.sh once, then `xcodegen` in this directory to
+# create Raptor.xcodeproj.
+name: Raptor
+options:
+  bundleIdPrefix: com.coderinserepeat
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  Raptor:
+    type: application
+    platform: iOS
+    # Generates a scheme in the project itself, because Xcode's tools list only
+    # schemes that are stored in the project.
+    scheme: {}
+    sources:
+      - path: ../src
+        excludes:
+          - "setup/**"       # the text-mode setup program
+          - "i_lastscr.*"    # the DOS exit screen, which ShutDown skips on iOS
+          - "mpucorea.cpp"   # macOS MIDI through a synthesizer that iOS lacks
+          - "mpucorem.cpp"   # macOS MIDI to an external device
+      - path: scene.m
+      - path: ../data
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: build/SDL2.xcframework
+        embed: false
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreAudio.framework
+      - sdk: CoreBluetooth.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreHaptics.framework
+      - sdk: CoreMotion.framework
+      - sdk: Foundation.framework
+      - sdk: GameController.framework
+      - sdk: Metal.framework
+      - sdk: OpenGLES.framework
+      - sdk: QuartzCore.framework
+      - sdk: UIKit.framework
+    settings:
+      base:
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/SDL/include
+          - $(SRCROOT)
+          - $(SRCROOT)/../include/TinySoundFont
+        # The CMake build sets C++11 and C11.
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++11
+        GCC_C_LANGUAGE_STANDARD: gnu11
+        PRODUCT_BUNDLE_IDENTIFIER: com.coderinserepeat.raptor
+        DEVELOPMENT_TEAM: FP2BC7CW97
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "0.8.2"
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Raptor
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIStatusBarHidden: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: RaptorSceneDelegate
+        # The UIApplication subclass in scene.m, which returns the scene's
+        # interface orientation to SDL.
+        NSPrincipalClass: RaptorApplication
+        # These two entries declare the app a game, so that iOS turns on Game
+        # Mode while the app is open. Game Mode reduces background activity
+        # and polls Bluetooth controllers more often.
+        LSApplicationCategoryType: public.app-category.action-games
+        GCSupportsGameMode: true
+        # The game's screen is wider than it is tall, so the app stays in
+        # landscape. On an iPad and on an iPhone Duo's inner display, iOS
+        # rotates the window with the device regardless of this list.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight

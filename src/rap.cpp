@@ -230,7 +230,9 @@ ShutDown(
         mem = GLB_GetItem(FILE001_LASTSCR1_TXT);     //Get ANSI Screen Shareware from GLB to char*
 
     closewindow();                                   //Close Main Window
+#ifndef __IPHONEOS__
     I_LASTSCR(mem);                                  //Call to display ANSI Screen 
+#endif //__IPHONEOS__
     GLB_FreeAll();
     IPT_CloJoy(1);                                   //Close Joystick
     SWD_End();
@@ -1275,6 +1277,13 @@ main(
 #ifdef __ANDROID__
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 #endif //__ANDROID__
+
+#ifdef __IPHONEOS__
+    // The engine looks for the data files in the current folder. On iOS the
+    // app starts with its bundle as the current folder, and the data files
+    // are in the bundle's data folder.
+    chdir("data");
+#endif //__IPHONEOS__
 
 #ifdef BUILD_WITH_SETUP
     StartScreen();

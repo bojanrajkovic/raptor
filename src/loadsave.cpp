@@ -1036,15 +1036,15 @@ RAP_WriteDefaultSetup(
 )
 {
     INI_PutPreferenceLong("Setup", "Detail", 1);
-#if __ANDROID__
+#if __ANDROID__ || __IPHONEOS__
     INI_PutPreferenceLong("Setup", "Control", 1);
 #else
     INI_PutPreferenceLong("Setup", "Control", 0);
-#endif //__ANDROID__
+#endif //__ANDROID__ __IPHONEOS__
     INI_PutPreferenceLong("Setup", "Haptic", 1);                           
     INI_PutPreferenceLong("Setup", "joy_ipt_MenuNew", 0);         
 
-#if _WIN32 || __APPLE__
+#if _WIN32 || (__APPLE__ && !__IPHONEOS__)
     INI_PutPreferenceLong("Setup", "sys_midi", 1);
 #else
     INI_PutPreferenceLong("Setup", "sys_midi", 0);
@@ -1059,7 +1059,7 @@ RAP_WriteDefaultSetup(
     INI_PutPreferenceLong("Setup", "setup_menu", 1);
     INI_PutPreferenceLong("Music", "Volume", 85);
 
-#if _WIN32 || __APPLE__
+#if _WIN32 || (__APPLE__ && !__IPHONEOS__)
     INI_PutPreferenceLong("Music", "CardType", 8);
     INI_PutPreferenceLong("Music", "MidiPort", 330);
 #else

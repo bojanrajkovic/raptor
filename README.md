@@ -157,6 +157,25 @@ cmake -G "Xcode" -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_BUILD_TYPE=Release ..
 Make sure CMake is installed in your Android Studio environment.
 If this is the case, open the `android\` project folder in Android Studio and build the APK.
 
+### iOS
+The iOS app builds with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen), not with CMake.
+Xcode copies the game's GLB files into the app, so import them before you build.
+In the root of the repository type:
+```
+git submodule update --init ios/SDL
+ios/build-sdl.sh
+ios/import-data.sh /path/to/the/folder/with/your/GLB/files
+cd ios
+xcodegen
+```
+`ios/build-sdl.sh` builds SDL2 as a static library and takes a few minutes. Run it again only after the submodule changes.
+`ios/import-data.sh` stops with an error if `FILE0000.GLB` or `FILE0001.GLB` is missing from the folder.
+Then open `ios/Raptor.xcodeproj` in Xcode and run the `Raptor` scheme.
+To run the app on a device, first set `DEVELOPMENT_TEAM` in `ios/project.yml` to your own team and run `xcodegen` again.
+
+The app stays in landscape and plays its music through the AdLib emulator.
+It stores `SETUP.INI` and the save files in its `Library/Application Support/Raptor` folder.
+
 ## License
 Raptor is licensed under the [GPLv2](https://github.com/skynettx/raptor/blob/master/LICENSE) or later.  
 Raptor for Android is licensed under the [GPLv3](https://github.com/skynettx/raptor/blob/master/pkg/android/license/LICENSE) to be compatible with Apache 2.0 licensed libraries.
