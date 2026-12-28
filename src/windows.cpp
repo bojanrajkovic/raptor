@@ -24,6 +24,9 @@
 #include "windows.h"
 #include "fileids.h"
 #include "winids.h"
+#ifdef __IPHONEOS__
+#include "ios.h"
+#endif //__IPHONEOS__
 
 #define HANGAR_MISSION   0
 #define HANGAR_SUPPLIES  1
@@ -764,6 +767,11 @@ WIN_Register(
        SDL_StartTextInput();
 #endif //__ANDROID__
 
+#ifdef __IPHONEOS__
+    // The form's two text fields end 160 rows down the picture's 200 rows.
+    ios_show_keyboard(160.0f / SCREENHEIGHT);
+#endif //__IPHONEOS__
+
     while (1)
     {
         SWD_Dialog(&dlg);
@@ -929,10 +937,10 @@ reg_exit:
     
     diff = 1;
 
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__IPHONEOS__)
     if ((control == 1) || (control == 2 && !joy_ipt_MenuNew))
         SDL_StopTextInput();
-#endif //__ANDROID__
+#endif //__ANDROID__ || __IPHONEOS__
 
     if (rval)
     {

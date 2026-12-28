@@ -416,6 +416,34 @@ static void I_ToggleFullScreen(void)
     }
 }
 
+#ifdef __IPHONEOS__
+// Converts a finger's position, which SDL gives as fractions of the window's
+// width and height, to a position in the game's 320x200 picture. A finger
+// outside the picture gets a position outside that range.
+static void FingerToGame(const SDL_TouchFingerEvent *finger, float *x, float *y)
+{
+    int rw, rh;
+    SDL_GetRendererOutputSize(renderer, &rw, &rh);
+
+    if (aspect_ratio_correct)
+    {
+        SDL_Rect viewport;
+        float sx, sy;
+        SDL_RenderGetViewport(renderer, &viewport);
+        SDL_RenderGetScale(renderer, &sx, &sy);
+
+        *x = finger->x * rw / sx - viewport.x;
+        *y = (finger->y * rh / sy - viewport.y) * SCREENHEIGHT / actualheight;
+    }
+    else
+    {
+        // The picture fills the window.
+        *x = finger->x * SCREENWIDTH;
+        *y = finger->y * SCREENHEIGHT;
+    }
+}
+#endif //__IPHONEOS__
+
 void I_GetEvent(void)
 {
     extern void I_HandleKeyboardEvent(SDL_Event *sdlevent);
@@ -453,10 +481,22 @@ void I_GetEvent(void)
             case SDL_CONTROLLERAXISMOTION:
                 I_HandleJoystickEvent(&sdlevent);
                 break;
+#ifdef __IPHONEOS__
+            case SDL_FINGERDOWN:
+            case SDL_FINGERMOTION:
+            case SDL_FINGERUP:
+            {
+                float x, y;
+                FingerToGame(&sdlevent.tfinger, &x, &y);
+                ios_touch(sdlevent.type, sdlevent.tfinger.fingerId, x, y);
+                break;
+            }
+#else
             case SDL_FINGERDOWN:
             case SDL_FINGERUP:
                 I_HandleTouchEvent(&sdlevent);
                 break;
+#endif //__IPHONEOS__
             case SDL_MOUSEBUTTONDOWN:
             case SDL_MOUSEBUTTONUP:
             case SDL_MOUSEWHEEL:
@@ -495,9 +535,13 @@ void I_GetEvent(void)
         }
     }
 
+#ifdef __IPHONEOS__
+    ios_touch_update();
+#endif //__IPHONEOS__
+
     if ((control == 2) && (!joy_ipt_MenuNew))
         PTR_JoyHandler();
-    
+
     if ((control != 2) || (control == 2 && joy_ipt_MenuNew))
         PTR_MouseHandler();
     
@@ -1552,6 +1596,11 @@ void I_BindVideoVariables(void)
 
 void I_GetMousePos(int *x, int *y)
 {
+#ifdef __IPHONEOS__
+    ios_touch_pointer(x, y);
+    return;
+#endif //__IPHONEOS__
+
     SDL_Rect viewport;
     float sx, sy;
     int rw, rh;
@@ -1579,6 +1628,11 @@ void I_GetMousePos(int *x, int *y)
 
 void I_SetMousePos(int x, int y)
 {
+#ifdef __IPHONEOS__
+    ios_touch_set_pointer(x, y);
+    return;
+#endif //__IPHONEOS__
+
     SDL_Rect viewport;
     float sx, sy;
     int rw, rh;

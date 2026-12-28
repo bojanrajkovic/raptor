@@ -176,6 +176,10 @@ To run the app on a device, first set `DEVELOPMENT_TEAM` in `ios/project.yml` to
 The app plays its music as General MIDI through the [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) soundfont, which Xcode copies into the app.
 To hear the AdLib emulator instead, set `CardType=5` under `[Music]` in `SETUP.INI`.
 
+In the menus, the hangar, and the shop, the pointer follows your finger and clicks when the finger lifts.
+The hangar names the room under the pointer, so you can slide to a room's name and lift to enter the room.
+The screen keyboard appears for the new pilot's name and callsign.
+
 The app stays in landscape.
 On an iPad and on an iPhone Duo's inner screen, iOS rotates an app's window with the device regardless of the orientations the app lists.
 There, the app asks iOS to lock the window's orientation while the window is in landscape.

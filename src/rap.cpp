@@ -1283,6 +1283,9 @@ main(
     // app starts with its bundle as the current folder, and the data files
     // are in the bundle's data folder.
     chdir("data");
+
+    // ios/touch.cpp handles touches itself, and says why.
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #endif //__IPHONEOS__
 
 #ifdef BUILD_WITH_SETUP

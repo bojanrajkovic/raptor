@@ -16,6 +16,9 @@
 
 static UIWindowScene *connectedScene;
 
+// The game's window, which ios_init_window records.
+static SDL_Window *sdlWindow;
+
 // Whether the system turns this window with the device whatever orientations
 // Info.plist lists, as it does on iPad and on iPhone Duo's inner screen. Such
 // a window stays in landscape only while the app has its orientation locked.
@@ -206,4 +209,17 @@ void ios_init_window(SDL_Window *window)
 		[[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
 
 	info.info.uikit.window.windowScene = connectedScene;
+	sdlWindow = window;
+}
+
+void ios_show_keyboard(float bottom)
+{
+	int width, height;
+	SDL_GetWindowSize(sdlWindow, &width, &height);
+
+	// SDL moves its view up so that this rectangle's lower edge stays above
+	// the keyboard.
+	const SDL_Rect typed = { 0, 0, width, (int)(bottom * height) };
+	SDL_SetTextInputRect(&typed);
+	SDL_StartTextInput();
 }

@@ -21,6 +21,7 @@ targets:
           - "mpucorem.cpp"   # macOS MIDI to an external device
       - path: scene.m
       - path: orientation.c
+      - path: touch.cpp
       - path: ../data
         type: folder
         buildPhase: resources
@@ -48,6 +49,7 @@ targets:
         HEADER_SEARCH_PATHS:
           - $(SRCROOT)/SDL/include
           - $(SRCROOT)
+          - $(SRCROOT)/../src
           - $(SRCROOT)/../include/TinySoundFont
         # The CMake build sets C++11 and C11.
         CLANG_CXX_LANGUAGE_STANDARD: gnu++11
